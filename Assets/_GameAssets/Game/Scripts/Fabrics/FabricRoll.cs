@@ -1,0 +1,29 @@
+using UnityEngine;
+
+[RequireComponent(typeof(SpriteRenderer))]
+public class FabricRoll : MonoBehaviour
+{
+    [SerializeField] private int fabricID;
+    public int FabricID => fabricID;
+
+    [SerializeField] private int unitAmount = 1;
+    public int UnitAmount => unitAmount;
+    public bool IsEmpty => unitAmount <= 0;
+
+    public int RemoveUnits(int amount)
+    {
+        int removed = Mathf.Min(unitAmount, amount);
+        unitAmount -= removed;
+        return removed;
+    }
+
+    public void AddUnits(int amount)
+    {
+        unitAmount += amount;
+    }
+
+    public void SetUnits(int amount)
+    {
+        unitAmount = amount;
+    }
+}
