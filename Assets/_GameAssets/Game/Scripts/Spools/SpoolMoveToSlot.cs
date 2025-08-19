@@ -3,8 +3,11 @@
 [RequireComponent(typeof(Spool))]
 public class SpoolMoveToSlot : MonoBehaviour
 {
-    [SerializeField] private float moveSpeed = 2f;
+    [SerializeField] private float moveSpeed = 20f;
     [SerializeField] private MonoBehaviour slotManagerSource;
+
+    [SerializeField] private GridBaseRenderer baseRenderer;
+    [SerializeField] private GridOccupancyManager occupancy;
 
     private ISlotManager slotManager;
     private Spool spool;
@@ -41,16 +44,38 @@ public class SpoolMoveToSlot : MonoBehaviour
             transform.position = targetPos;
             isMoving = false;
 
+            occupancy.SetOccupied(spool.Row, spool.Col, false);
+
             spool.SetOnSlot(targetSlot);
             slotManager.AssignSlot(targetSlot, this);
         }
     }
 
 
+
     private void OnMouseDown()
     {
         if (spool.IsOnSlot || slotManager == null)
             return;
+
+        int sr = spool.Row;
+        int sc = spool.Col;
+
+        if (sr != 0)
+        {
+            var finder = new GridPathFinder(
+                baseRenderer.config.rows,
+                baseRenderer.config.cols,
+                baseRenderer.config.layout,
+                occupancy.GetOccupiedGrid()
+            );
+
+            if (!finder.HasPathToTop(sr, sc))
+            {
+                //Debug.Log("Không có đường lên trên cùng → chặn move");
+                return;
+            }
+        }
 
         if (slotManager.TryGetFreeSlot(out Transform freeSlot))
         {
@@ -61,4 +86,6 @@ public class SpoolMoveToSlot : MonoBehaviour
             }
         }
     }
+
+
 }

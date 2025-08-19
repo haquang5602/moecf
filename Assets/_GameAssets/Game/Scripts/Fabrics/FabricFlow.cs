@@ -6,7 +6,7 @@ public class FabricFlow
 {
     public int flowId;
     public Transform lineParent;
-    public float moveSpeed;
+    //public float moveSpeed;
     [HideInInspector]
     public float firstRollAppearTime;
 

@@ -24,7 +24,7 @@ public class FabricFlowManager : MonoBehaviour
             flow = new FabricFlow
             {
                 flowId = flowId,
-                moveSpeed = 5f
+                //moveSpeed = 5f
             };
             flows.Add(flow);
         }

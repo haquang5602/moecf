@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 [RequireComponent(typeof(SpoolVisual))]
 public class Spool : MonoBehaviour
@@ -10,6 +10,9 @@ public class Spool : MonoBehaviour
     [SerializeField] private SlotHandler slotHandler = new SlotHandler();
 
     private SpoolVisual visual;
+
+    public int Row { get; private set; }
+    public int Col { get; private set; }
 
     public bool IsProcessing { get; set; }
     public bool IsOnSlot => slotHandler.IsOnSlot;
@@ -48,5 +51,11 @@ public class Spool : MonoBehaviour
     public void AddFabricUnits(int units)
     {
         fabricStorage.Add(units);
+    }
+
+    public void SetGridPosition(int row, int col)
+    {
+        Row = row;
+        Col = col;
     }
 }

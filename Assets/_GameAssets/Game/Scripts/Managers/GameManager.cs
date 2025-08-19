@@ -9,7 +9,7 @@ public class GameManager : SingletonBehavior<GameManager>, IManager
     private void Start()
     {
         Initialize();
-        LevelManager.Instance.Initialize();
+        //LevelManager.Instance.Initialize();
 
         //UILoadingScreen.StartUILoading();
     }
