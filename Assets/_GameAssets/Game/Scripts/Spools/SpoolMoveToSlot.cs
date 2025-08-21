@@ -4,25 +4,25 @@
 public class SpoolMoveToSlot : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 20f;
-    [SerializeField] private MonoBehaviour slotManagerSource;
-
-    [SerializeField] private GridBaseRenderer baseRenderer;
-    [SerializeField] private GridOccupancyManager occupancy;
 
     private ISlotManager slotManager;
     private Spool spool;
+    private GridObjectRenderer grid;
     private bool isMoving = false;
     private Transform targetSlot;
+
+    public static event System.Action<Spool> OnSpoolMoved;
 
     private void Awake()
     {
         spool = GetComponent<Spool>();
-        slotManager = slotManagerSource as ISlotManager;
-
+        slotManager = FindObjectOfType<SpoolSlots>();
         if (slotManager == null)
-        {
-            Debug.LogError("slotManagerSource must implement ISlotManager");
-        }
+            Debug.LogError("Không tìm thấy ISlotManager trong scene");
+
+        grid = FindObjectOfType<GridObjectRenderer>();
+        if (grid == null)
+            Debug.LogError("Không tìm thấy GridObjectRenderer trong scene");
     }
 
     private void Update()
@@ -44,38 +44,25 @@ public class SpoolMoveToSlot : MonoBehaviour
             transform.position = targetPos;
             isMoving = false;
 
-            occupancy.SetOccupied(spool.Row, spool.Col, false);
-
             spool.SetOnSlot(targetSlot);
             slotManager.AssignSlot(targetSlot, this);
+
+            if (grid != null)
+            {
+                grid.ScaleNeighbors(spool.Row, spool.Col);
+                grid.RevealNeighbors(spool.Row, spool.Col);
+            }
+            OnSpoolMoved?.Invoke(spool);
         }
     }
 
-
-
     private void OnMouseDown()
     {
-        if (spool.IsOnSlot || slotManager == null)
+        if (!spool.CanMove)
             return;
 
-        int sr = spool.Row;
-        int sc = spool.Col;
-
-        if (sr != 0)
-        {
-            var finder = new GridPathFinder(
-                baseRenderer.config.rows,
-                baseRenderer.config.cols,
-                baseRenderer.config.layout,
-                occupancy.GetOccupiedGrid()
-            );
-
-            if (!finder.HasPathToTop(sr, sc))
-            {
-                //Debug.Log("Không có đường lên trên cùng → chặn move");
-                return;
-            }
-        }
+        if (spool.IsOnSlot || slotManager == null)
+            return;
 
         if (slotManager.TryGetFreeSlot(out Transform freeSlot))
         {
@@ -86,6 +73,4 @@ public class SpoolMoveToSlot : MonoBehaviour
             }
         }
     }
-
-
 }

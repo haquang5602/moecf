@@ -2,17 +2,17 @@ using UnityEngine;
 
 public class SpoolVisual : MonoBehaviour
 {
-    private SpriteRenderer spriteRenderer;
+    //private SpriteRenderer spriteRenderer;
 
-    public Color SpoolColor => spriteRenderer.color;
+    //public Color SpoolColor => spriteRenderer.color;
 
-    private void Awake()
-    {
-        spriteRenderer = GetComponent<SpriteRenderer>();
-    }
+    //private void Awake()
+    //{
+    //    spriteRenderer = GetComponent<SpriteRenderer>();
+    //}
 
-    public void SetColor(Color color)
-    {
-        spriteRenderer.color = color;
-    }
+    //public void SetColor(Color color)
+    //{
+    //    spriteRenderer.color = color;
+    //}
 }

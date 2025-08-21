@@ -3,64 +3,73 @@ using UnityEngine;
 
 public class ColorCheckManager : MonoBehaviour
 {
-    public FabricFlowManager FabricFlowManager;
-    public SpoolSlots SpoolSlots;
+    [Header("References")]
+    [SerializeField] private FabricFlowManager fabricFlowManager;
+    [SerializeField] private SpoolSlots spoolSlots;
 
-    void Update()
+    private void Update()
     {
-        CheckMatchingIDs();
+        ProcessSpools();
     }
 
-    private void CheckMatchingIDs()
+    private void ProcessSpools()
     {
-        if (FabricFlowManager == null || SpoolSlots == null)
-            return;
+        if (fabricFlowManager == null || spoolSlots == null) return;
 
-        List<Spool> spoolsOnSlots = SpoolSlots.GetSpoolsOnSlots();
-
-        foreach (var spool in spoolsOnSlots)
+        foreach (var spool in spoolSlots.GetSpoolsOnSlots())
         {
-            FabricFlow chosenFlow = null;
+            if (spool.IsProcessing) continue;
 
-            foreach (var flow in FabricFlowManager.flows)
-            {
-                if (flow.rolls.Count == 0 || flow.rolls[0] == null)
-                    continue;
+            var chosenFlow = FindMatchingFlow(spool);
+            if (chosenFlow == null) continue;
 
-                if (flow.rolls[0].FabricID == spool.SpoolID)
-                {
-                    if (chosenFlow == null ||
-                        flow.firstRollAppearTime < chosenFlow.firstRollAppearTime)
-                    {
-                        chosenFlow = flow;
-                    }
-                }
-            }
-            if (chosenFlow != null && !spool.IsProcessing)
-            {
-                spool.IsProcessing = true;
-
-                FabricRoll firstRoll = chosenFlow.rolls[0];
-                int needed = spool.MaxFabric - spool.CurrentFabric;
-                int available = firstRoll.UnitAmount;
-
-                int transfer = Mathf.Min(needed, available);
-                spool.AddFabricUnits(transfer);
-                firstRoll.RemoveUnits(transfer);
-
-                if (spool.IsFull)
-                {
-                    SpoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
-                    spool.ResetFabric();
-                }
-
-                if (firstRoll.IsEmpty)
-                {
-                    FabricFlowManager.RemoveFirstRoll(chosenFlow.flowId);
-                }
-
-                spool.IsProcessing = false;
-            }
+            ProcessSpoolWithFlow(spool, chosenFlow);
         }
     }
+
+    private FabricFlowManager.FabricFlow FindMatchingFlow(Spool spool)
+    {
+        FabricFlowManager.FabricFlow chosenFlow = null;
+
+        foreach (var flow in fabricFlowManager.flows)
+        {
+            if (flow.rolls.Count == 0 || flow.rolls[0] == null) continue;
+
+            var firstRoll = flow.rolls[0];
+            if (firstRoll.IsRemoving) continue;
+
+            if (firstRoll.FabricID != spool.SpoolID) continue;
+
+            if (chosenFlow == null || flow.firstRollAppearTime < chosenFlow.firstRollAppearTime)
+                chosenFlow = flow;
+        }
+
+        return chosenFlow;
+    }
+
+    private void ProcessSpoolWithFlow(Spool spool, FabricFlowManager.FabricFlow flow)
+    {
+        spool.IsProcessing = true;
+
+        FabricRoll firstRoll = flow.rolls[0];
+        int transferAmount = Mathf.Min(spool.MaxFabric - spool.CurrentFabric, firstRoll.UnitAmount);
+
+        spool.AddFabricUnits(transferAmount);
+        firstRoll.RemoveUnits(transferAmount);
+
+        if (spool.IsFull)
+        {
+            spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+            spool.ResetFabric();
+        }
+
+        if (firstRoll.IsEmpty)
+        {
+            fabricFlowManager.RemoveFirstRoll(flow.flowId);
+        }
+
+        spool.IsProcessing = false;
+    }
+
+
 }

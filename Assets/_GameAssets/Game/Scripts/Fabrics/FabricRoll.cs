@@ -10,6 +10,9 @@ public class FabricRoll : MonoBehaviour
     public int UnitAmount => unitAmount;
     public bool IsEmpty => unitAmount <= 0;
 
+    [HideInInspector] public bool IsMoving = false;
+    [HideInInspector] public bool IsRemoving = false;
+
     public int RemoveUnits(int amount)
     {
         int removed = Mathf.Min(unitAmount, amount);

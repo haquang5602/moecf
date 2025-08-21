@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: -8650188119514715146}
   - component: {fileID: -6727083534528053913}
   m_Layer: 0
-  m_Name: Cylinder_2
+  m_Name: Spool_V1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31,7 +31,7 @@ Transform:
   m_GameObject: {fileID: 173113016702247332}
   serializedVersion: 2
   m_LocalRotation: {x: 0.81915206, y: 0, z: 0, w: 0.57357645}
-  m_LocalPosition: {x: 0, y: -3.3, z: -0.5}
+  m_LocalPosition: {x: 0, y: -1.2, z: -0.5}
   m_LocalScale: {x: 0.5, y: 0.3, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -65,7 +65,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 5abc16efc6ab39d4880a4ded9ec00a62, type: 2}
+  - {fileID: 2100000, guid: be00be21260e5974d99cf2cb64af673c, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -134,7 +134,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0112e87517ff3f4ba1f3b6f56c08c53, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  spoolID: 2
+  spoolID: 1
+  materialDB: {fileID: 11400000, guid: a4b4f37f6c1113e4b824571788af7d61, type: 2}
   fabricStorage:
     maxFabric: 3
 --- !u!114 &-6727083534528053913
@@ -150,6 +151,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   moveSpeed: 20
-  slotManagerSource: {fileID: 0}
-  baseRenderer: {fileID: 0}
-  occupancy: {fileID: 0}

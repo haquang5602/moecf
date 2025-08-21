@@ -1,30 +1,19 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 public class GridBaseRenderer : MonoBehaviour
 {
-    public string configFile = "Configs/map01";
     public GameObject basePrefab;
-
     [HideInInspector] public GridConfig config;
 
-
-
-    public void LoadConfig()
+    public void RenderBase(GridConfig gridConfig)
     {
-        TextAsset jsonFile = Resources.Load<TextAsset>(configFile);
-        if (jsonFile == null)
-        {
-            Debug.LogError($"Không tìm thấy file config ở Resources/{configFile}.json");
-            return;
-        }
-        config = JsonUtility.FromJson<GridConfig>(jsonFile.text);
-    }
+        ClearBase();
 
-    public void RenderBase()
-    {
+        config = gridConfig;
         if (config == null || config.layout == null)
         {
-            Debug.LogError("Layout không có dữ liệu!");
+            Debug.LogError("Shared Grid không có dữ liệu!");
             return;
         }
 
@@ -39,19 +28,31 @@ public class GridBaseRenderer : MonoBehaviour
                 int index = r * config.cols + c;
                 if (index >= config.layout.Length) continue;
 
-                if (config.layout[index] != 0) 
+                if (config.layout[index] != 0)
                 {
                     Vector3 pos = new Vector3(c * config.cellSpacing, -r * config.cellSpacing, 0);
                     pos -= centerOffset;
 
                     GameObject cell = Instantiate(basePrefab, transform);
+                    // TODO: pool
                     cell.transform.localPosition = pos;
                     cell.name = $"Base_{r}_{c}";
                 }
             }
         }
     }
+
+    private void ClearBase()
+    {
+        foreach (Transform child in transform)
+        {
+            Destroy(child.gameObject);
+        }
+    }
 }
+
+
+
 [System.Serializable]
 public class GridConfig
 {
@@ -60,3 +61,12 @@ public class GridConfig
     public float cellSpacing;
     public int[] layout;
 }
+
+[System.Serializable]
+public class LevelConfig
+{
+    public GridConfig sharedGrid;  
+    public GridConfig fabricGrid; 
+}
+
+
