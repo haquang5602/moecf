@@ -1,28 +1,31 @@
 using UnityEngine;
 
-[System.Serializable]
-public class FabricStorage
+namespace Com.Hapiga.CoffeeMoe.Fabric
 {
-    [SerializeField] private int maxFabric = 3;
-    private int currentFabric = 0;
-
-    public int Current => currentFabric;
-    public int Max => maxFabric;
-    public bool IsFull => currentFabric >= maxFabric;
-
-    public void Add(int amount)
+    [System.Serializable]
+    public class FabricStorage
     {
-        currentFabric = Mathf.Min(currentFabric + amount, maxFabric);
-    }
+        [SerializeField] private int maxFabric = 3;
+        private int currentFabric = 0;
 
-    public void Reset()
-    {
-        currentFabric = 0;
-    }
+        public int Current => currentFabric;
+        public int Max => maxFabric;
+        public bool IsFull => currentFabric >= maxFabric;
 
-    public void SetMax(int value)
-    {
-        maxFabric = value;
-        currentFabric = Mathf.Min(currentFabric, maxFabric);
+        public void Add(int amount)
+        {
+            currentFabric = Mathf.Min(currentFabric + amount, maxFabric);
+        }
+
+        public void Reset()
+        {
+            currentFabric = 0;
+        }
+
+        public void SetMax(int value)
+        {
+            maxFabric = value;
+            currentFabric = Mathf.Min(currentFabric, maxFabric);
+        }
     }
 }

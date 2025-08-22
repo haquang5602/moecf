@@ -1,64 +1,68 @@
+using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using UnityEngine;
 
-public class IceTimer : MonoBehaviour
+namespace Com.Hapiga.CoffeeMoe.Element
 {
-    [SerializeField] private int maxTurns = 4;
-    private int remainingTurns;
-    private Spool parentSpool;
-    private bool isActive = false;
-
-    private void Awake()
+    public class IceTimer : MonoBehaviour
     {
-        parentSpool = GetComponentInParent<Spool>();
-        if (parentSpool == null)
+        [SerializeField] private int maxTurns = 4;
+        private int remainingTurns;
+        private Spool parentSpool;
+        private bool isActive = false;
+
+        private void Awake()
         {
-            Debug.LogError("IceTimer must be child of a Spool!");
-            Destroy(this);
-            return;
+            parentSpool = GetComponentInParent<Spool>();
+            if (parentSpool == null)
+            {
+                Debug.LogError("IceTimer must be child of a Spool!");
+                Destroy(this);
+                return;
+            }
+
+            remainingTurns = maxTurns;
         }
 
-        remainingTurns = maxTurns;
-    }
-
-    private void OnEnable()
-    {
-        if (parentSpool.CanMove)
+        private void OnEnable()
         {
-            isActive = true;
-            SpoolMoveToSlot.OnSpoolMoved += OnSpoolMoved;
+            if (parentSpool.CanMove)
+            {
+                isActive = true;
+                SpoolMoveToSlot.OnSpoolMoved += OnSpoolMoved;
+            }
+            else
+            {
+                parentSpool.OnCanMoveChanged += OnCanMoveChanged;
+            }
         }
-        else
+
+        private void OnDisable()
         {
-            parentSpool.OnCanMoveChanged += OnCanMoveChanged;
+            if (isActive)
+                SpoolMoveToSlot.OnSpoolMoved -= OnSpoolMoved;
+
+            parentSpool.OnCanMoveChanged -= OnCanMoveChanged;
         }
-    }
 
-    private void OnDisable()
-    {
-        if (isActive)
-            SpoolMoveToSlot.OnSpoolMoved -= OnSpoolMoved;
-
-        parentSpool.OnCanMoveChanged -= OnCanMoveChanged;
-    }
-
-    private void OnCanMoveChanged(bool canMove)
-    {
-        if (canMove && !isActive)
+        private void OnCanMoveChanged(bool canMove)
         {
-            isActive = true;
-            SpoolMoveToSlot.OnSpoolMoved += OnSpoolMoved;
+            if (canMove && !isActive)
+            {
+                isActive = true;
+                SpoolMoveToSlot.OnSpoolMoved += OnSpoolMoved;
+            }
         }
-    }
 
-    private void OnSpoolMoved(Spool movedSpool)
-    {
-        if (movedSpool == parentSpool) return;
-
-        remainingTurns--;
-
-        if (remainingTurns <= 0)
+        private void OnSpoolMoved(Spool movedSpool)
         {
-            Destroy(gameObject);
+            if (movedSpool == parentSpool) return;
+
+            remainingTurns--;
+
+            if (remainingTurns <= 0)
+            {
+                Destroy(gameObject);
+            }
         }
     }
 }

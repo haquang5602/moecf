@@ -1,48 +1,51 @@
 ﻿// LevelManager.cs
+using Com.Hapiga.CoffeeMoe.Renderers;
 using UnityEngine;
 
-public class LevelManager : MonoBehaviour
+namespace Com.Hapiga.CoffeeMoe.Manager
 {
-    public string configFile = "Configs/map01";
-    public GridBaseRenderer gridBaseRenderer;
-    public GridObjectRenderer gridObjectRenderer;
-    public GridFabricRenderer gridFabricRenderer;
-
-    private LevelConfig currentLevelConfig;
-
-    private void Start()
+    public class LevelManager : MonoBehaviour
     {
-        StartLevel();
-    }
+        public string configFile = "Configs/map01";
+        public GridBaseRenderer gridBaseRenderer;
+        public GridObjectRenderer gridObjectRenderer;
+        public GridFabricRenderer gridFabricRenderer;
 
-    public void StartLevel()
-    {
-        currentLevelConfig = LoadLevelConfig(configFile);
-        if (currentLevelConfig == null)
+        private LevelConfig currentLevelConfig;
+
+        private void Start()
         {
-            Debug.LogError("Không load được LevelConfig!");
-            return;
+            StartLevel();
         }
 
-        // render dựa trên config đã load
-        gridBaseRenderer.RenderBase(currentLevelConfig.sharedGrid);
-        gridObjectRenderer.RenderObjects(currentLevelConfig.sharedGrid);
-        gridFabricRenderer.RenderFabric(currentLevelConfig.fabricGrid);
+        public void StartLevel()
+        {
+            currentLevelConfig = LoadLevelConfig(configFile);
+            if (currentLevelConfig == null)
+            {
+                Debug.LogError("Không load được LevelConfig!");
+                return;
+            }
+
+            // render dựa trên config đã load
+            gridBaseRenderer.RenderBase(currentLevelConfig.sharedGrid);
+            gridObjectRenderer.RenderObjects(currentLevelConfig.sharedGrid);
+            gridFabricRenderer.RenderFabric(currentLevelConfig.fabricGrid);
+        }
+
+        private LevelConfig LoadLevelConfig(string configFile)
+        {
+            TextAsset jsonFile = Resources.Load<TextAsset>(configFile);
+            if (jsonFile == null)
+            {
+                Debug.LogError($"Không tìm thấy file config ở Resources/{configFile}.json");
+                return null;
+            }
+            return JsonUtility.FromJson<LevelConfig>(jsonFile.text);
+        }
     }
 
-    private LevelConfig LoadLevelConfig(string configFile)
-    {
-        TextAsset jsonFile = Resources.Load<TextAsset>(configFile);
-        if (jsonFile == null)
-        {
-            Debug.LogError($"Không tìm thấy file config ở Resources/{configFile}.json");
-            return null;
-        }
-        return JsonUtility.FromJson<LevelConfig>(jsonFile.text);
-    }
 }
-
-
 
 
 

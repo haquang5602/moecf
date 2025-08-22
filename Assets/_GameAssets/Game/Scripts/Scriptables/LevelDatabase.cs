@@ -1,7 +1,10 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "LevelDatabase", menuName = "Game/Level Database")]
-public class LevelDatabase : ScriptableObject
+namespace Com.Hapiga.CoffeeMoe.Data
 {
-    public GameObject[] levels;
+    [CreateAssetMenu(fileName = "LevelDatabase", menuName = "Game/Level Database")]
+    public class LevelDatabase : ScriptableObject
+    {
+        public GameObject[] levels;
+    }
 }

@@ -1,5 +1,8 @@
-public interface IManager
+namespace Com.Hapiga.CoffeeMoe.Manager
 {
-    void Initialize();
-    void Shutdown();
+    public interface IManager
+    {
+        void Initialize();
+        void Shutdown();
+    }
 }

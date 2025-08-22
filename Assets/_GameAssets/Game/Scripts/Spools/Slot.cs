@@ -1,31 +1,34 @@
 using UnityEngine;
 
-public class Slot
+namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 {
-    public Transform Transform { get; }
-    public SpoolMoveToSlot OccupiedBy { get; private set; }
-
-    public bool IsOccupied => OccupiedBy != null;
-
-    public Slot(Transform transform)
+    public class Slot
     {
-        Transform = transform;
-    }
+        public Transform Transform { get; }
+        public SpoolMoveToSlot OccupiedBy { get; private set; }
 
-    public bool TryAssign(SpoolMoveToSlot spool)
-    {
-        if (IsOccupied) return false;
-        OccupiedBy = spool;
-        return true;
-    }
+        public bool IsOccupied => OccupiedBy != null;
 
-    public void ForceAssign(SpoolMoveToSlot spool)
-    {
-        OccupiedBy = spool;
-    }
+        public Slot(Transform transform)
+        {
+            Transform = transform;
+        }
 
-    public void Clear()
-    {
-        OccupiedBy = null;
+        public bool TryAssign(SpoolMoveToSlot spool)
+        {
+            if (IsOccupied) return false;
+            OccupiedBy = spool;
+            return true;
+        }
+
+        public void ForceAssign(SpoolMoveToSlot spool)
+        {
+            OccupiedBy = spool;
+        }
+
+        public void Clear()
+        {
+            OccupiedBy = null;
+        }
     }
 }

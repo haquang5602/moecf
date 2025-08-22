@@ -1,18 +1,21 @@
 using UnityEngine;
 
-[System.Serializable]
-public class SlotHandler
+namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 {
-    public Transform CurrentSlot { get; private set; }
-    public bool IsOnSlot => CurrentSlot != null;
-
-    public void AttachToSlot(Transform slot)
+    [System.Serializable]
+    public class SlotHandler
     {
-        CurrentSlot = slot;
-    }
+        public Transform CurrentSlot { get; private set; }
+        public bool IsOnSlot => CurrentSlot != null;
 
-    public void ClearSlot()
-    {
-        CurrentSlot = null;
+        public void AttachToSlot(Transform slot)
+        {
+            CurrentSlot = slot;
+        }
+
+        public void ClearSlot()
+        {
+            CurrentSlot = null;
+        }
     }
 }

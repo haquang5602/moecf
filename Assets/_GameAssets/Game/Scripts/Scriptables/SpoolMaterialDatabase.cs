@@ -1,37 +1,40 @@
 using UnityEngine;
 using System.Collections.Generic;
-
-[CreateAssetMenu(fileName = "SpoolMaterialDatabase", menuName = "Game/Spool Material Database")]
-public class SpoolMaterialDatabase : ScriptableObject
+namespace Com.Hapiga.CoffeeMoe.Data
 {
-    [System.Serializable]
-    public class Entry
+
+    [CreateAssetMenu(fileName = "SpoolMaterialDatabase", menuName = "Game/Spool Material Database")]
+    public class SpoolMaterialDatabase : ScriptableObject
     {
-        public int id;
-        public Material material;
-    }
-
-    public Entry[] normalEntries;
-    public Material hiddenMaterial;
-
-    private Dictionary<int, Material> normalLookup;
-
-    public void Init()
-    {
-        if (normalLookup == null)
+        [System.Serializable]
+        public class Entry
         {
-            normalLookup = new Dictionary<int, Material>();
-            foreach (var e in normalEntries)
-                if (!normalLookup.ContainsKey(e.id))
-                    normalLookup.Add(e.id, e.material);
+            public int id;
+            public Material material;
         }
-    }
 
-    public Material GetNormal(int id)
-    {
-        Init();
-        return normalLookup.TryGetValue(id, out var mat) ? mat : null;
-    }
+        public Entry[] normalEntries;
+        public Material hiddenMaterial;
 
-    public Material GetHidden() => hiddenMaterial;
+        private Dictionary<int, Material> normalLookup;
+
+        public void Init()
+        {
+            if (normalLookup == null)
+            {
+                normalLookup = new Dictionary<int, Material>();
+                foreach (var e in normalEntries)
+                    if (!normalLookup.ContainsKey(e.id))
+                        normalLookup.Add(e.id, e.material);
+            }
+        }
+
+        public Material GetNormal(int id)
+        {
+            Init();
+            return normalLookup.TryGetValue(id, out var mat) ? mat : null;
+        }
+
+        public Material GetHidden() => hiddenMaterial;
+    }
 }

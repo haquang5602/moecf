@@ -1,17 +1,20 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
-[System.Serializable]
-public class LevelObjectData
+namespace Com.Hapiga.CoffeeMoe.Data
 {
-    public string type; 
-    public Vector3 position;
-    public Vector3 rotation;
-    public Color color; 
-}
+    [System.Serializable]
+    public class LevelObjectData
+    {
+        public string type;
+        public Vector3 position;
+        public Vector3 rotation;
+        public Color color;
+    }
 
-[System.Serializable]
-public class LevelDataJSON
-{
-    public List<LevelObjectData> objects = new List<LevelObjectData>();
+    [System.Serializable]
+    public class LevelDataJSON
+    {
+        public List<LevelObjectData> objects = new List<LevelObjectData>();
+    }
 }

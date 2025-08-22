@@ -1,8 +1,12 @@
+using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using UnityEngine;
 
-public interface ISlotManager
+namespace Com.Hapiga.CoffeeMoe.Manager
 {
-    bool TryGetFreeSlot(out Transform slot);
-    bool ReserveSlot(Transform slot, SpoolMoveToSlot spool);
-    void AssignSlot(Transform slot, SpoolMoveToSlot spool);
+    public interface ISlotManager
+    {
+        bool TryGetFreeSlot(out Transform slot);
+        bool ReserveSlot(Transform slot, SpoolMoveToSlot spool);
+        void AssignSlot(Transform slot, SpoolMoveToSlot spool);
+    }
 }

@@ -1,95 +1,99 @@
-﻿using System.Collections.Generic;
+﻿using Com.Hapiga.CoffeeMoe.Manager;
+using System.Collections.Generic;
 using UnityEngine;
 
-public class SpoolSlots : MonoBehaviour, ISlotManager
+namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 {
-    [SerializeField] private List<Transform> spoolPositions;
-
-    private List<Slot> slots = new List<Slot>();
-
-    private void Awake()
+    public class SpoolSlots : MonoBehaviour, ISlotManager
     {
-        foreach (var transform in spoolPositions)
+        [SerializeField] private List<Transform> spoolPositions;
+
+        private List<Slot> slots = new List<Slot>();
+
+        private void Awake()
         {
-            if (transform != null)
+            foreach (var transform in spoolPositions)
             {
-                slots.Add(new Slot(transform));
-            }
-        }
-    }
-
-    public bool TryGetFreeSlot(out Transform slotTransform)
-    {
-        foreach (var slot in slots)
-        {
-            if (!slot.IsOccupied)
-            {
-                slotTransform = slot.Transform;
-                return true;
-            }
-        }
-
-        slotTransform = null;
-        return false;
-    }
-
-    public bool ReserveSlot(Transform transform, SpoolMoveToSlot spool)
-    {
-        Slot slot = FindSlot(transform);
-        return slot != null && slot.TryAssign(spool);
-    }
-
-    public void AssignSlot(Transform transform, SpoolMoveToSlot spool)
-    {
-        Slot slot = FindSlot(transform);
-        slot?.ForceAssign(spool);
-    }
-
-    public bool IsSlotOccupied(Transform transform)
-    {
-        Slot slot = FindSlot(transform);
-        return slot?.IsOccupied ?? false;
-    }
-
-    public List<Spool> GetSpoolsOnSlots()
-    {
-        List<Spool> result = new List<Spool>();
-
-        foreach (var slot in slots)
-        {
-            if (slot.IsOccupied)
-            {
-                var spool = slot.OccupiedBy.GetComponent<Spool>();
-                if (spool != null && spool.IsOnSlot)
+                if (transform != null)
                 {
-                    result.Add(spool);
+                    slots.Add(new Slot(transform));
                 }
             }
         }
 
-        return result;
-    }
-
-    public void RemoveSpoolFromSlot(Transform transform)
-    {
-        Slot slot = FindSlot(transform);
-
-        if (slot == null || !slot.IsOccupied) return;
-
-        SpoolMoveToSlot spoolMover = slot.OccupiedBy;
-        Spool spool = spoolMover.GetComponent<Spool>();
-
-        if (spool != null)
+        public bool TryGetFreeSlot(out Transform slotTransform)
         {
-            spool.ClearSlot();
-            Destroy(spool.gameObject); 
+            foreach (var slot in slots)
+            {
+                if (!slot.IsOccupied)
+                {
+                    slotTransform = slot.Transform;
+                    return true;
+                }
+            }
+
+            slotTransform = null;
+            return false;
         }
 
-        slot.Clear();
-    }
+        public bool ReserveSlot(Transform transform, SpoolMoveToSlot spool)
+        {
+            Slot slot = FindSlot(transform);
+            return slot != null && slot.TryAssign(spool);
+        }
 
-    private Slot FindSlot(Transform transform)
-    {
-        return slots.Find(s => s.Transform == transform);
+        public void AssignSlot(Transform transform, SpoolMoveToSlot spool)
+        {
+            Slot slot = FindSlot(transform);
+            slot?.ForceAssign(spool);
+        }
+
+        public bool IsSlotOccupied(Transform transform)
+        {
+            Slot slot = FindSlot(transform);
+            return slot?.IsOccupied ?? false;
+        }
+
+        public List<Spool> GetSpoolsOnSlots()
+        {
+            List<Spool> result = new List<Spool>();
+
+            foreach (var slot in slots)
+            {
+                if (slot.IsOccupied)
+                {
+                    var spool = slot.OccupiedBy.GetComponent<Spool>();
+                    if (spool != null && spool.IsOnSlot)
+                    {
+                        result.Add(spool);
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        public void RemoveSpoolFromSlot(Transform transform)
+        {
+            Slot slot = FindSlot(transform);
+
+            if (slot == null || !slot.IsOccupied) return;
+
+            SpoolMoveToSlot spoolMover = slot.OccupiedBy;
+            Spool spool = spoolMover.GetComponent<Spool>();
+
+            if (spool != null)
+            {
+                spool.ClearSlot();
+                Destroy(spool.gameObject);
+            }
+
+            slot.Clear();
+        }
+
+        private Slot FindSlot(Transform transform)
+        {
+            return slots.Find(s => s.Transform == transform);
+        }
     }
 }

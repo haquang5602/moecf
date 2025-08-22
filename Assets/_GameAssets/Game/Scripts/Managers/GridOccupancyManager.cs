@@ -1,34 +1,47 @@
 using UnityEngine;
+using System;
 
-public class GridOccupancyManager : MonoBehaviour
+namespace Com.Hapiga.CoffeeMoe.Renderers
 {
-    private bool[,] occupied;
-    private GridConfig config;
-
-    public void Init(GridConfig config)
+    public class GridOccupancyManager : MonoBehaviour
     {
-        this.config = config;
-        occupied = new bool[config.rows, config.cols];
-    }
+        private bool[,] occupied;
+        private GridConfig config;
 
-    public void SetOccupied(int r, int c, bool value)
-    {
-        if (InBounds(r, c))
+        public event Action<int, int> OnCellFreed;
+
+        public void Init(GridConfig config)
+        {
+            this.config = config;
+            occupied = new bool[config.rows, config.cols];
+        }
+
+        public void SetOccupied(int r, int c, bool value)
+        {
+            if (!InBounds(r, c)) return;
+
+            bool wasOccupied = occupied[r, c];
             occupied[r, c] = value;
-    }
 
-    public bool IsOccupied(int r, int c)
-    {
-        return InBounds(r, c) && occupied[r, c];
-    }
+            if (wasOccupied && !value)
+            {
+                OnCellFreed?.Invoke(r, c);
+            }
+        }
 
-    public bool[,] GetOccupiedGrid()
-    {
-        return occupied;
-    }
+        public bool IsOccupied(int r, int c)
+        {
+            return InBounds(r, c) && occupied[r, c];
+        }
 
-    private bool InBounds(int r, int c)
-    {
-        return r >= 0 && r < config.rows && c >= 0 && c < config.cols;
+        public bool[,] GetOccupiedGrid()
+        {
+            return occupied;
+        }
+
+        private bool InBounds(int r, int c)
+        {
+            return r >= 0 && r < config.rows && c >= 0 && c < config.cols;
+        }
     }
 }

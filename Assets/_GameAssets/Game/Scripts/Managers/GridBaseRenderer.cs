@@ -1,72 +1,75 @@
 ﻿using System;
 using UnityEngine;
 
-public class GridBaseRenderer : MonoBehaviour
+namespace Com.Hapiga.CoffeeMoe.Renderers
 {
-    public GameObject basePrefab;
-    [HideInInspector] public GridConfig config;
-
-    public void RenderBase(GridConfig gridConfig)
+    public class GridBaseRenderer : MonoBehaviour
     {
-        ClearBase();
+        public GameObject basePrefab;
+        [HideInInspector] public GridConfig config;
 
-        config = gridConfig;
-        if (config == null || config.layout == null)
+        public void RenderBase(GridConfig gridConfig)
         {
-            Debug.LogError("Shared Grid không có dữ liệu!");
-            return;
+            ClearBase();
+
+            config = gridConfig;
+            if (config == null || config.layout == null)
+            {
+                Debug.LogError("Shared Grid không có dữ liệu!");
+                return;
+            }
+
+            float totalWidth = (config.cols - 1) * config.cellSpacing;
+            float totalHeight = (config.rows - 1) * config.cellSpacing;
+            Vector3 centerOffset = new Vector3(totalWidth / 2f, -totalHeight / 2f, 0);
+
+            for (int r = 0; r < config.rows; r++)
+            {
+                for (int c = 0; c < config.cols; c++)
+                {
+                    int index = r * config.cols + c;
+                    if (index >= config.layout.Length) continue;
+
+                    if (config.layout[index] != 0)
+                    {
+                        Vector3 pos = new Vector3(c * config.cellSpacing, -r * config.cellSpacing, 0);
+                        pos -= centerOffset;
+
+                        GameObject cell = Instantiate(basePrefab, transform);
+                        // TODO: pool
+                        cell.transform.localPosition = pos;
+                        cell.name = $"Base_{r}_{c}";
+                    }
+                }
+            }
         }
 
-        float totalWidth = (config.cols - 1) * config.cellSpacing;
-        float totalHeight = (config.rows - 1) * config.cellSpacing;
-        Vector3 centerOffset = new Vector3(totalWidth / 2f, -totalHeight / 2f, 0);
-
-        for (int r = 0; r < config.rows; r++)
+        private void ClearBase()
         {
-            for (int c = 0; c < config.cols; c++)
+            foreach (Transform child in transform)
             {
-                int index = r * config.cols + c;
-                if (index >= config.layout.Length) continue;
-
-                if (config.layout[index] != 0)
-                {
-                    Vector3 pos = new Vector3(c * config.cellSpacing, -r * config.cellSpacing, 0);
-                    pos -= centerOffset;
-
-                    GameObject cell = Instantiate(basePrefab, transform);
-                    // TODO: pool
-                    cell.transform.localPosition = pos;
-                    cell.name = $"Base_{r}_{c}";
-                }
+                Destroy(child.gameObject);
             }
         }
     }
 
-    private void ClearBase()
+
+
+    [System.Serializable]
+    public class GridConfig
     {
-        foreach (Transform child in transform)
-        {
-            Destroy(child.gameObject);
-        }
+        public int rows;
+        public int cols;
+        public float cellSpacing;
+        public int[] layout;
     }
+
+    [System.Serializable]
+    public class LevelConfig
+    {
+        public GridConfig sharedGrid;
+        public GridConfig fabricGrid;
+    }
+
+
 }
-
-
-
-[System.Serializable]
-public class GridConfig
-{
-    public int rows;
-    public int cols;
-    public float cellSpacing;
-    public int[] layout;
-}
-
-[System.Serializable]
-public class LevelConfig
-{
-    public GridConfig sharedGrid;  
-    public GridConfig fabricGrid; 
-}
-
-

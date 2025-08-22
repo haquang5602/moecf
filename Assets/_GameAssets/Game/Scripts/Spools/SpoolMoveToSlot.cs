@@ -1,75 +1,80 @@
-﻿using UnityEngine;
+﻿using Com.Hapiga.CoffeeMoe.Manager;
+using Com.Hapiga.CoffeeMoe.Renderers;
+using UnityEngine;
 
-[RequireComponent(typeof(Spool))]
-public class SpoolMoveToSlot : MonoBehaviour
+namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 {
-    [SerializeField] private float moveSpeed = 20f;
-
-    private ISlotManager slotManager;
-    private Spool spool;
-    private GridObjectRenderer grid;
-    private bool isMoving = false;
-    private Transform targetSlot;
-
-    public static event System.Action<Spool> OnSpoolMoved;
-
-    private void Awake()
+    [RequireComponent(typeof(Spool))]
+    public class SpoolMoveToSlot : MonoBehaviour
     {
-        spool = GetComponent<Spool>();
-        slotManager = FindObjectOfType<SpoolSlots>();
-        if (slotManager == null)
-            Debug.LogError("Không tìm thấy ISlotManager trong scene");
+        [SerializeField] private float moveSpeed = 20f;
 
-        grid = FindObjectOfType<GridObjectRenderer>();
-        if (grid == null)
-            Debug.LogError("Không tìm thấy GridObjectRenderer trong scene");
-    }
+        private ISlotManager slotManager;
+        private Spool spool;
+        private GridObjectRenderer grid;
+        private bool isMoving = false;
+        private Transform targetSlot;
 
-    private void Update()
-    {
-        if (isMoving && targetSlot != null)
+        public static event System.Action<Spool> OnSpoolMoved;
+
+        private void Awake()
         {
-            MoveToTarget();
+            spool = GetComponent<Spool>();
+            slotManager = FindObjectOfType<SpoolSlots>();
+            if (slotManager == null)
+                Debug.LogError("Không tìm thấy ISlotManager trong scene");
+
+            grid = FindObjectOfType<GridObjectRenderer>();
+            if (grid == null)
+                Debug.LogError("Không tìm thấy GridObjectRenderer trong scene");
         }
-    }
 
-    private void MoveToTarget()
-    {
-        Vector3 targetPos = new Vector3(targetSlot.position.x, targetSlot.position.y, transform.position.z);
-
-        transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
-
-        if (Vector3.Distance(transform.position, targetPos) < 0.01f)
+        private void Update()
         {
-            transform.position = targetPos;
-            isMoving = false;
-
-            spool.SetOnSlot(targetSlot);
-            slotManager.AssignSlot(targetSlot, this);
-
-            if (grid != null)
+            if (isMoving && targetSlot != null)
             {
-                grid.ScaleNeighbors(spool.Row, spool.Col);
-                grid.RevealNeighbors(spool.Row, spool.Col);
+                MoveToTarget();
             }
-            OnSpoolMoved?.Invoke(spool);
         }
-    }
 
-    private void OnMouseDown()
-    {
-        if (!spool.CanMove)
-            return;
-
-        if (spool.IsOnSlot || slotManager == null)
-            return;
-
-        if (slotManager.TryGetFreeSlot(out Transform freeSlot))
+        private void MoveToTarget()
         {
-            if (slotManager.ReserveSlot(freeSlot, this))
+            Vector3 targetPos = new Vector3(targetSlot.position.x, targetSlot.position.y, transform.position.z);
+
+            transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
+
+            if (Vector3.Distance(transform.position, targetPos) < 0.01f)
             {
-                targetSlot = freeSlot;
-                isMoving = true;
+                transform.position = targetPos;
+                isMoving = false;
+
+                spool.SetOnSlot(targetSlot);
+                slotManager.AssignSlot(targetSlot, this);
+
+                if (grid != null)
+                {
+                    grid.ScaleNeighbors(spool.Row, spool.Col);
+                    grid.RevealNeighbors(spool.Row, spool.Col);
+                }
+
+                OnSpoolMoved?.Invoke(spool);
+            }
+        }
+
+        private void OnMouseDown()
+        {
+            if (!spool.CanMove || spool.IsOnSlot || slotManager == null)
+                return;
+
+            if (slotManager.TryGetFreeSlot(out Transform freeSlot))
+            {
+                if (slotManager.ReserveSlot(freeSlot, this))
+                {
+                    grid?.NotifyCellEmpty(spool.Row, spool.Col);
+
+                    targetSlot = freeSlot;
+                    isMoving = true;
+                }
             }
         }
     }

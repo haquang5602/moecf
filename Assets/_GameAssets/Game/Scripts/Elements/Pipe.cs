@@ -1,0 +1,94 @@
+﻿using Com.Hapiga.CoffeeMoe.Renderers;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Com.Hapiga.CoffeeMoe.Element
+{
+    public enum PipeDirection { Up = 1, Down, Left, Right }
+
+    public class Pipe : MonoBehaviour
+    {
+        private int row, col;
+        private PipeDirection direction;
+        private Queue<int> spawnQueue = new();
+        private GridObjectRenderer gridRenderer;
+        private bool isSpoolOnBase;
+
+        private int totalQueueCount;
+        private int spawnedCount;
+
+        public event System.Action OnPipeQueueComplete;
+        public int Row => row;
+        public int Col => col;
+
+        public void Init(GridObjectRenderer renderer)
+        {
+            gridRenderer = renderer;
+            isSpoolOnBase = false;
+        }
+
+        public void SetGridPosition(int r, int c) { row = r; col = c; }
+
+        public void SetDirection(PipeDirection dir)
+        {
+            direction = dir;
+            float angle = dir switch
+            {
+                PipeDirection.Up => 0,
+                PipeDirection.Right => -90,
+                PipeDirection.Down => 180,
+                PipeDirection.Left => 90,
+                _ => 0
+            };
+            transform.localEulerAngles = new(0, 0, angle);
+        }
+
+        public void SetQueue(List<int> ids)
+        {
+            spawnQueue.Clear();
+            foreach (var id in ids) spawnQueue.Enqueue(id);
+
+            var (br, bc) = GetBaseCell();
+            int existing = gridRenderer.GetSpoolAt(br, bc) != null ? 1 : 0;
+
+            totalQueueCount = ids.Count + existing;
+            spawnedCount = 0;
+        }
+
+        public void TrySpawnNext()
+        {
+            if (spawnQueue.Count == 0 || gridRenderer == null || isSpoolOnBase) return;
+
+            var (br, bc) = GetBaseCell();
+            if (gridRenderer.GetSpoolAt(br, bc) != null) return;
+
+            int id = spawnQueue.Dequeue();
+            isSpoolOnBase = true;
+
+            gridRenderer.SpawnSpoolAt(br, bc, id, transform.localPosition, () =>
+            {
+                isSpoolOnBase = false;
+                spawnedCount++;
+                TrySpawnNext();
+
+                if (spawnedCount >= totalQueueCount)
+                    OnPipeQueueComplete?.Invoke();
+            });
+        }
+
+        public bool IsBaseCell(int r, int c)
+        {
+            var (br, bc) = GetBaseCell();
+            return br == r && bc == c;
+        }
+
+        public (int, int) GetBaseCell() => direction switch
+        {
+            PipeDirection.Up => (row - 1, col),
+            PipeDirection.Down => (row + 1, col),
+            PipeDirection.Left => (row, col - 1),
+            PipeDirection.Right => (row, col + 1),
+            _ => (row, col)
+        };
+    }
+}
