@@ -77,5 +77,18 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 }
             }
         }
+        public void MoveToSlot(Transform slot)
+        {
+            if (slot == null || slotManager == null) return;
+
+            if (slotManager.ReserveSlot(slot, this))
+            {
+                grid?.NotifyCellEmpty(spool.Row, spool.Col);
+
+                targetSlot = slot;
+                isMoving = true;
+            }
+        }
+
     }
 }

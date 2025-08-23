@@ -11,6 +11,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
     {
         Hidden = 1,
         Ice = 2,
+        Pair = 3,
         Pipe = 9
     }
 
@@ -23,6 +24,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         private GridConfig currentConfig;
         private bool isRendering;
         private HashSet<(int, int)> blockedCells = new();
+        public static event System.Action<int, int> OnPipeBaseCleared;
 
         public void RenderObjects(GridConfig config)
         {
@@ -52,6 +54,8 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             isRendering = false;
 
             foreach (var pipe in pipes.Values) pipe.TrySpawnNext();
+
+            HandlePairs();
         }
 
         private void ClearChildren()
@@ -115,27 +119,12 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 var (baseRow, baseCol) = pipe.GetBaseCell();
                 blockedCells.Add((baseRow, baseCol));
 
-                pipe.OnPipeQueueComplete += () =>
+                pipe.OnLastSpoolPlaced += () =>
                 {
-                    var spoolOnBase = GetSpoolAt(baseRow, baseCol);
-                    if (spoolOnBase != null)
-                    {
-                        SpoolMoveToSlot.OnSpoolMoved += s =>
-                        {
-                            if (s == spoolOnBase)
-                            {
-                                blockedCells.Remove((baseRow, baseCol));
-                                ScaleNeighbors(baseRow, baseCol, ignoreBlocked: true);
-                                RevealNeighbors(baseRow, baseCol, ignoreBlocked: true);
-                            }
-                        };
-                    }
-                    else
-                    {
-                        blockedCells.Remove((baseRow, baseCol));
-                        ScaleNeighbors(baseRow, baseCol, ignoreBlocked: true);
-                        RevealNeighbors(baseRow, baseCol, ignoreBlocked: true);
-                    }
+                    blockedCells.Remove((baseRow, baseCol));
+                    ScaleNeighbors(baseRow, baseCol, ignoreBlocked: true);
+                    RevealNeighbors(baseRow, baseCol, ignoreBlocked: true);
+                    OnPipeBaseCleared?.Invoke(baseRow, baseCol);
                 };
             }
         }
@@ -172,9 +161,67 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                             ice.transform.localPosition = Vector3.zero;
                         }
                         break;
+                    case SpoolState.Pair:
+                        spool.gameObject.AddComponent<PairMarker>();
+                        break;
                 }
             }
             if (!states.Contains((int)SpoolState.Hidden)) spool.InitAsNormal(prefabId);
+        }
+
+        private void HandlePairs()
+        {
+            HashSet<(int, int)> paired = new();
+
+            foreach (var kv in spools)
+            {
+                var (r, c) = kv.Key;
+                var spool = kv.Value;
+
+                if (!spool.TryGetComponent<PairMarker>(out _)) continue;
+                if (paired.Contains((r, c))) continue;
+
+                var directions = new (int dr, int dc)[] { (-1, 0), (1, 0), (0, -1), (0, 1) };
+                foreach (var (dr, dc) in directions)
+                {
+                    var nr = r + dr;
+                    var nc = c + dc;
+
+                    if (!spools.TryGetValue((nr, nc), out var neighbor)) continue;
+                    if (!neighbor.TryGetComponent<PairMarker>(out _)) continue;
+                    if (paired.Contains((nr, nc))) continue;
+
+                    GameObject pairPrefab = prefabDatabase.GetPrefab(102);
+                    if (pairPrefab != null)
+                    {
+                        Vector3 posA = spool.transform.localPosition;
+                        Vector3 posB = neighbor.transform.localPosition;
+                        Vector3 mid = (posA + posB) / 2f;
+                        mid.z = 0f; 
+
+                        GameObject pairObj = Instantiate(pairPrefab, transform);
+                        pairObj.transform.localPosition = mid;
+                        pairObj.name = $"Pair_{r}_{c}_{nr}_{nc}";
+
+                        var linker = pairObj.AddComponent<PairMarker>();
+                        linker.Init(spool, neighbor, pairObj);
+
+                    }
+
+                    paired.Add((r, c));
+                    paired.Add((nr, nc));
+                    break;
+                }
+            }
+
+            foreach (var kv in spools)
+            {
+                var (r, c) = kv.Key;
+                if (kv.Value.TryGetComponent<PairMarker>(out _) && !paired.Contains((r, c)))
+                {
+                    Debug.LogError($"[GridObjectRenderer] Spool Pair tại ({r},{c}) bị lẻ, không có cặp hợp lệ!");
+                }
+            }
         }
 
         public void NotifyCellEmpty(int r, int c)

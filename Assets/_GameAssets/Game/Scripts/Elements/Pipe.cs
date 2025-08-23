@@ -18,6 +18,8 @@ namespace Com.Hapiga.CoffeeMoe.Element
         private int spawnedCount;
 
         public event System.Action OnPipeQueueComplete;
+        public event System.Action OnLastSpoolPlaced;
+
         public int Row => row;
         public int Col => col;
 
@@ -69,6 +71,10 @@ namespace Com.Hapiga.CoffeeMoe.Element
             {
                 isSpoolOnBase = false;
                 spawnedCount++;
+
+                if (spawnQueue.Count == 0)
+                    OnLastSpoolPlaced?.Invoke();
+
                 TrySpawnNext();
 
                 if (spawnedCount >= totalQueueCount)

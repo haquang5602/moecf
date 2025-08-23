@@ -1,3 +1,4 @@
+﻿using Com.Hapiga.CoffeeMoe.Renderers;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using UnityEngine;
 
@@ -34,6 +35,8 @@ namespace Com.Hapiga.CoffeeMoe.Element
             {
                 parentSpool.OnCanMoveChanged += OnCanMoveChanged;
             }
+
+            GridObjectRenderer.OnPipeBaseCleared += OnPipeBaseCleared;
         }
 
         private void OnDisable()
@@ -42,7 +45,29 @@ namespace Com.Hapiga.CoffeeMoe.Element
                 SpoolMoveToSlot.OnSpoolMoved -= OnSpoolMoved;
 
             parentSpool.OnCanMoveChanged -= OnCanMoveChanged;
+
+            GridObjectRenderer.OnPipeBaseCleared -= OnPipeBaseCleared;
         }
+
+        private void OnPipeBaseCleared(int row, int col)
+        {
+            if (IsNeighbor(row, col))
+            {
+                remainingTurns--;
+                if (remainingTurns <= 0)
+                {
+                    Destroy(gameObject);
+                }
+            }
+        }
+
+        private bool IsNeighbor(int r, int c)
+        {
+            int dr = Mathf.Abs(parentSpool.Row - r);
+            int dc = Mathf.Abs(parentSpool.Col - c);
+            return (dr + dc == 1);
+        }
+
 
         private void OnCanMoveChanged(bool canMove)
         {

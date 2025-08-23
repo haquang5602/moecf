@@ -108,6 +108,19 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 OnCanMoveChanged?.Invoke(CanMove);
             }
         }
+        public bool TryMoveToFreeSlot(SpoolSlots slots)
+        {
+            if (IsOnSlot) return false;
+
+            if (slots.TryGetFreeSlot(out Transform freeSlot))
+            {
+                SetOnSlot(freeSlot);
+                return true;
+            }
+
+            return false;
+        }
+
     }
 
 
