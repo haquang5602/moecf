@@ -777,6 +777,10 @@ PrefabInstance:
       value: Board
       objectReference: {fileID: 0}
     - target: {fileID: 7450551313603425592, guid: 341161372f0d3a8429d2ceb39e7e4a0e, type: 3}
+      propertyPath: lockKeyDB
+      value: 
+      objectReference: {fileID: 11400000, guid: 7782af95bf5a8934580a8b90ebd0b23c, type: 2}
+    - target: {fileID: 7450551313603425592, guid: 341161372f0d3a8429d2ceb39e7e4a0e, type: 3}
       propertyPath: occupancy
       value: 
       objectReference: {fileID: 1087664746}

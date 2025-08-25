@@ -35,12 +35,50 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             {
                 MoveToTarget();
             }
+
+            if (Input.GetMouseButtonDown(0) && !isMoving && spool.CanMove && !spool.IsOnSlot)
+            {
+                Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+                if (Physics.Raycast(ray, out RaycastHit hit))
+                {
+                    if (hit.collider != null && hit.collider.transform.IsChildOf(transform))
+                    {
+                        TryMoveToSlot();
+                    }
+                }
+            }
         }
+
+        private void TryMoveToSlot()
+        {
+            if (slotManager == null) return;
+
+            if (slotManager.TryGetFreeSlot(out Transform freeSlot))
+            {
+                if (slotManager.ReserveSlot(freeSlot, this))
+                {
+                    grid?.NotifyCellEmpty(spool.Row, spool.Col);
+
+                    foreach (Transform child in spool.transform)
+                    {
+                        if (child.CompareTag("Key"))
+                        {
+                            child.SetParent(null);
+                            var km = child.GetComponent<KeyMover>();
+                            km?.MoveToLock(); 
+                        }
+                    }
+
+                    targetSlot = freeSlot;
+                    isMoving = true;
+                }
+            }
+        }
+
 
         private void MoveToTarget()
         {
             Vector3 targetPos = new Vector3(targetSlot.position.x, targetSlot.position.y, transform.position.z);
-
             transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
 
             if (Vector3.Distance(transform.position, targetPos) < 0.01f)
@@ -53,7 +91,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
                 if (grid != null)
                 {
-                    grid.ScaleNeighbors(spool.Row, spool.Col);
+                    grid.SetNeighborsUp(spool.Row, spool.Col);
                     grid.RevealNeighbors(spool.Row, spool.Col);
                 }
 
@@ -61,22 +99,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             }
         }
 
-        private void OnMouseDown()
-        {
-            if (!spool.CanMove || spool.IsOnSlot || slotManager == null)
-                return;
-
-            if (slotManager.TryGetFreeSlot(out Transform freeSlot))
-            {
-                if (slotManager.ReserveSlot(freeSlot, this))
-                {
-                    grid?.NotifyCellEmpty(spool.Row, spool.Col);
-
-                    targetSlot = freeSlot;
-                    isMoving = true;
-                }
-            }
-        }
         public void MoveToSlot(Transform slot)
         {
             if (slot == null || slotManager == null) return;
@@ -89,6 +111,5 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 isMoving = true;
             }
         }
-
     }
 }

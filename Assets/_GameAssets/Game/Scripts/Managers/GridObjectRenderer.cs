@@ -7,17 +7,12 @@ using DG.Tweening;
 
 namespace Com.Hapiga.CoffeeMoe.Renderers
 {
-    public enum SpoolState
-    {
-        Hidden = 1,
-        Ice = 2,
-        Pair = 3,
-        Pipe = 9
-    }
+    public enum SpoolState { Hidden = 1, Ice = 2, Pair = 3, LockKey = 4, Pipe = 9 }
 
     public class GridObjectRenderer : MonoBehaviour
     {
         public ObjectPrefabDatabase prefabDatabase;
+        public LockKeyDatabase lockKeyDB;
 
         private Dictionary<(int, int), Spool> spools = new();
         private Dictionary<(int, int), Pipe> pipes = new();
@@ -34,12 +29,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             isRendering = true;
             ClearChildren();
 
-            Vector3 centerOffset = new Vector3(
-                (config.cols - 1) * config.cellSpacing / 2f,
-                -(config.rows - 1) * config.cellSpacing / 2f,
-                0
-            );
-
+            Vector3 centerOffset = GetCenterOffset(config);
             for (int r = 0; r < config.rows; r++)
             {
                 for (int c = 0; c < config.cols; c++)
@@ -52,11 +42,12 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
 
             isRendering = false;
-
             foreach (var pipe in pipes.Values) pipe.TrySpawnNext();
-
             HandlePairs();
         }
+
+        private Vector3 GetCenterOffset(GridConfig config) =>
+            new Vector3((config.cols - 1) * config.cellSpacing / 2f, -(config.rows - 1) * config.cellSpacing / 2f, 0);
 
         private void ClearChildren()
         {
@@ -65,11 +56,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private void SpawnObject(GridConfig config, int r, int c, int objId, Vector3 centerOffset)
         {
-            if (IsPipe(objId))
-            {
-                SpawnPipe(config, r, c, objId, centerOffset);
-                return;
-            }
+            if (IsPipe(objId)) { SpawnPipe(config, r, c, objId, centerOffset); return; }
 
             var (prefabId, states) = ParseObjectId(objId);
             if (prefabId == 0) return;
@@ -77,18 +64,25 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             GameObject prefab = prefabDatabase.GetPrefab(prefabId);
             if (prefab == null) return;
 
-            Vector3 pos = new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
             GameObject obj = Instantiate(prefab, transform);
-            obj.transform.localPosition = pos;
+            obj.transform.localPosition = GetObjectPosition(r, c, config, centerOffset);
             obj.name = $"Obj_{objId}_{r}_{c}";
 
             if (!obj.TryGetComponent<Spool>(out var spool)) return;
 
             spool.SetGridPosition(r, c);
-            spool.SetScale(r == 0 ? 0.3f : 0.1f);
+            SetSpoolInitialState(spool, r);
             spools[(r, c)] = spool;
-
             ApplyStates(spool, obj, prefabId, states);
+        }
+
+        private Vector3 GetObjectPosition(int r, int c, GridConfig config, Vector3 centerOffset) =>
+            new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
+
+        private void SetSpoolInitialState(Spool spool, int r)
+        {
+            if (r == 0) spool.SetUpState();
+            else spool.SetDownState();
         }
 
         private bool IsPipe(int objId) => objId.ToString()[0] == '9';
@@ -103,9 +97,8 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             GameObject pipePrefab = prefabDatabase.GetPrefab(101);
             if (pipePrefab == null) return;
 
-            Vector3 pos = new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
             GameObject obj = Instantiate(pipePrefab, transform);
-            obj.transform.localPosition = pos;
+            obj.transform.localPosition = new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
             obj.name = $"Pipe_{objId}_{r}_{c}";
 
             if (obj.TryGetComponent<Pipe>(out var pipe))
@@ -118,15 +111,16 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
                 var (baseRow, baseCol) = pipe.GetBaseCell();
                 blockedCells.Add((baseRow, baseCol));
-
-                pipe.OnLastSpoolPlaced += () =>
-                {
-                    blockedCells.Remove((baseRow, baseCol));
-                    ScaleNeighbors(baseRow, baseCol, ignoreBlocked: true);
-                    RevealNeighbors(baseRow, baseCol, ignoreBlocked: true);
-                    OnPipeBaseCleared?.Invoke(baseRow, baseCol);
-                };
+                pipe.OnLastSpoolPlaced += () => OnPipeEnd(baseRow, baseCol);
             }
+        }
+
+        private void OnPipeEnd(int baseRow, int baseCol)
+        {
+            blockedCells.Remove((baseRow, baseCol));
+            SetNeighborsUp(baseRow, baseCol, true);
+            RevealNeighbors(baseRow, baseCol, true);
+            OnPipeBaseCleared?.Invoke(baseRow, baseCol);
         }
 
         private (int, List<int>) ParseObjectId(int objId)
@@ -146,70 +140,84 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private void ApplyStates(Spool spool, GameObject obj, int prefabId, List<int> states)
         {
-            foreach (int s in states)
+            bool hasHidden = false;
+            for (int i = 0; i < states.Count; i++)
             {
+                int s = states[i];
+                if (s == (int)SpoolState.LockKey)
+                {
+                    i += ApplyLockKeyState(spool, obj, states, i);
+                    continue;
+                }
+
                 switch ((SpoolState)s)
                 {
-                    case SpoolState.Hidden:
-                        spool.InitAsHidden(prefabId);
-                        break;
-                    case SpoolState.Ice:
-                        GameObject icePrefab = prefabDatabase.GetPrefab(100);
-                        if (icePrefab != null)
-                        {
-                            GameObject ice = Instantiate(icePrefab, obj.transform);
-                            ice.transform.localPosition = Vector3.zero;
-                        }
-                        break;
-                    case SpoolState.Pair:
-                        spool.gameObject.AddComponent<PairMarker>();
-                        break;
+                    case SpoolState.Hidden: spool.InitAsHidden(); hasHidden = true; break;
+                    case SpoolState.Ice: ApplyIceState(obj); break;
+                    case SpoolState.Pair: spool.gameObject.AddComponent<PairMarker>(); break;
                 }
             }
-            if (!states.Contains((int)SpoolState.Hidden)) spool.InitAsNormal(prefabId);
+            if (!hasHidden) spool.InitAsNormal(startUpState: spool.Row == 0);
+        }
+
+        private int ApplyLockKeyState(Spool spool, GameObject obj, List<int> states, int index)
+        {
+            if (index + 2 >= states.Count) { Debug.LogError("LockKey code không đủ 3 số"); return 2; }
+            int pairId = states[index + 1];
+            int type = states[index + 2];
+
+            GameObject lkPrefab = lockKeyDB.GetPrefab(pairId, type);
+            if (lkPrefab != null)
+            {
+                if (type == 1)
+                {
+                    var lkObj = Instantiate(lkPrefab, transform);
+                    lkObj.transform.localPosition = obj.transform.localPosition;
+                    lkObj.name = $"Lock_{pairId}_{spool.Row}_{spool.Col}";
+                    spool.gameObject.SetActive(false);
+                }
+                else
+                {
+                    var lkObj = Instantiate(lkPrefab, spool.transform);
+                    lkObj.transform.localPosition = new Vector3(0, 0, -0.3f);
+                    lkObj.name = $"Key_{pairId}_{spool.Row}_{spool.Col}";
+                    lkObj.tag = "Key";
+                    var km = lkObj.AddComponent<KeyMover>();
+                    km.PairId = pairId;
+                }
+            }
+            return 2;
+        }
+
+        private void ApplyIceState(GameObject obj)
+        {
+            GameObject icePrefab = prefabDatabase.GetPrefab(100);
+            if (icePrefab != null)
+            {
+                var ice = Instantiate(icePrefab, obj.transform);
+                ice.transform.localPosition = Vector3.zero;
+            }
         }
 
         private void HandlePairs()
         {
             HashSet<(int, int)> paired = new();
-
             foreach (var kv in spools)
             {
                 var (r, c) = kv.Key;
                 var spool = kv.Value;
-
                 if (!spool.TryGetComponent<PairMarker>(out _)) continue;
                 if (paired.Contains((r, c))) continue;
 
-                var directions = new (int dr, int dc)[] { (-1, 0), (1, 0), (0, -1), (0, 1) };
-                foreach (var (dr, dc) in directions)
+                foreach (var (dr, dc) in new (int dr, int dc)[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
                 {
-                    var nr = r + dr;
-                    var nc = c + dc;
-
-                    if (!spools.TryGetValue((nr, nc), out var neighbor)) continue;
+                    if (!spools.TryGetValue((r + dr, c + dc), out var neighbor)) continue;
                     if (!neighbor.TryGetComponent<PairMarker>(out _)) continue;
-                    if (paired.Contains((nr, nc))) continue;
+                    if (paired.Contains((r + dr, c + dc))) continue;
 
-                    GameObject pairPrefab = prefabDatabase.GetPrefab(102);
-                    if (pairPrefab != null)
-                    {
-                        Vector3 posA = spool.transform.localPosition;
-                        Vector3 posB = neighbor.transform.localPosition;
-                        Vector3 mid = (posA + posB) / 2f;
-                        mid.z = 0f; 
-
-                        GameObject pairObj = Instantiate(pairPrefab, transform);
-                        pairObj.transform.localPosition = mid;
-                        pairObj.name = $"Pair_{r}_{c}_{nr}_{nc}";
-
-                        var linker = pairObj.AddComponent<PairMarker>();
-                        linker.Init(spool, neighbor, pairObj);
-
-                    }
-
+                    SpawnPairObject(spool, neighbor, r, c, r + dr, c + dc);
                     paired.Add((r, c));
-                    paired.Add((nr, nc));
+                    paired.Add((r + dr, c + dc));
                     break;
                 }
             }
@@ -218,63 +226,65 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             {
                 var (r, c) = kv.Key;
                 if (kv.Value.TryGetComponent<PairMarker>(out _) && !paired.Contains((r, c)))
-                {
                     Debug.LogError($"[GridObjectRenderer] Spool Pair tại ({r},{c}) bị lẻ, không có cặp hợp lệ!");
-                }
             }
+        }
+
+        private void SpawnPairObject(Spool a, Spool b, int r1, int c1, int r2, int c2)
+        {
+            GameObject pairPrefab = prefabDatabase.GetPrefab(102);
+            if (pairPrefab == null) return;
+
+            Vector3 mid = (a.transform.localPosition + b.transform.localPosition) / 2f;
+            mid.z = 0f;
+            var pairObj = Instantiate(pairPrefab, transform);
+            pairObj.transform.localPosition = mid;
+            pairObj.name = $"Pair_{r1}_{c1}_{r2}_{c2}";
+            var linker = pairObj.AddComponent<PairMarker>();
+            linker.Init(a, b, pairObj);
         }
 
         public void NotifyCellEmpty(int r, int c)
         {
             spools.Remove((r, c));
-
-            var neighbors = new (int, int)[] { (r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1) };
-            foreach (var n in neighbors)
-            {
+            foreach (var n in new (int, int)[] { (r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1) })
                 if (pipes.TryGetValue(n, out var pipe) && pipe.IsBaseCell(r, c))
                     pipe.TrySpawnNext();
-            }
         }
 
-        public void ScaleNeighbors(int row, int col, bool ignoreBlocked = false)
+        public void SetNeighborsUp(int row, int col, bool ignoreBlocked = false)
         {
             if (!ignoreBlocked && blockedCells.Contains((row, col))) return;
-
-            foreach (var neighbor in GetNeighbors(row, col))
-                if (!neighbor.CanMove) neighbor.SetScale(0.3f);
+            foreach (var n in GetNeighbors(row, col))
+                if (!n.CanMove) n.SetUpState();
         }
 
         public void RevealNeighbors(int row, int col, bool ignoreBlocked = false)
         {
             if (!ignoreBlocked && blockedCells.Contains((row, col))) return;
-
-            foreach (var neighbor in GetNeighbors(row, col))
-                neighbor.Reveal();
+            foreach (var n in GetNeighbors(row, col)) n.Reveal();
         }
 
         public void MarkCellBlocked(int r, int c) => blockedCells.Add((r, c));
         public bool IsCellBlocked(int r, int c) => blockedCells.Contains((r, c));
 
-        public Spool GetSpoolAt(int row, int col)
-        {
-            spools.TryGetValue((row, col), out var spool);
-            return spool;
-        }
+        public Spool GetSpoolAt(int row, int col) => spools.TryGetValue((row, col), out var s) ? s : null;
 
-        private List<Spool> GetNeighbors(int row, int col)
+        private List<Spool> GetNeighbors(int r, int c)
         {
             List<Spool> neighbors = new();
-            TryAddNeighbor(row - 1, col, neighbors);
-            TryAddNeighbor(row + 1, col, neighbors);
-            TryAddNeighbor(row, col - 1, neighbors);
-            TryAddNeighbor(row, col + 1, neighbors);
+            TryAddNeighbor(r - 1, c, neighbors);
+            TryAddNeighbor(r + 1, c, neighbors);
+            TryAddNeighbor(r, c - 1, neighbors);
+            TryAddNeighbor(r, c + 1, neighbors);
             return neighbors;
         }
 
         private void TryAddNeighbor(int r, int c, List<Spool> list)
         {
-            if (spools.TryGetValue((r, c), out var spool)) list.Add(spool);
+            if (spools.TryGetValue((r, c), out var s)) list.Add(s);
         }
+
 
         public void SpawnSpoolAt(int r, int c, int prefabId, Vector3? startPos = null, System.Action onBaseEmpty = null)
         {
@@ -291,23 +301,20 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
             Vector3 targetPos = new Vector3(c * currentConfig.cellSpacing, -r * currentConfig.cellSpacing, -0.5f) - centerOffset;
             GameObject obj = Instantiate(prefab, transform);
-
             obj.transform.localPosition = startPos ?? targetPos;
             obj.name = $"SpawnedSpool_{prefabId}_{r}_{c}";
 
             if (!obj.TryGetComponent<Spool>(out var spool)) return;
 
             spool.SetGridPosition(r, c);
-            spool.SetScale(0.3f);
+            spool.SetUpState();
             spools[(r, c)] = spool;
 
             var tracker = obj.AddComponent<GridSpoolTracker>();
             tracker.Init(this, r, c);
 
             if (startPos != null)
-            {
-                obj.transform.DOLocalMove(targetPos, 0.5f).SetEase(Ease.OutBack);
-            }
+                obj.transform.DOLocalMove(targetPos, 0.5f).SetEase(DG.Tweening.Ease.OutBack);
 
             SpoolMoveToSlot.OnSpoolMoved += s =>
             {
@@ -318,5 +325,6 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 }
             };
         }
+
     }
 }

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19c9738469079d64aab52672f7cddfa6, type: 3}
+  m_Name: LockKeyDatabase
+  m_EditorClassIdentifier: 
+  entries:
+  - pairId: 1
+    type: 2
+    prefab: {fileID: 8062966907831748607, guid: f1f23a8ab34a3a749b2f15fced8f163f, type: 3}
+  - pairId: 1
+    type: 1
+    prefab: {fileID: 4898322394232796940, guid: 9b75315f7524a054aa6ea3197fc3804d, type: 3}

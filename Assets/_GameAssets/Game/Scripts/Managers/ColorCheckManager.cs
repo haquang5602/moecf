@@ -7,7 +7,6 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 {
     public class ColorCheckManager : MonoBehaviour
     {
-        [Header("References")]
         [SerializeField] private FabricFlowManager fabricFlowManager;
         [SerializeField] private SpoolSlots spoolSlots;
 
@@ -53,6 +52,8 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private void ProcessSpoolWithFlow(Spool spool, FabricFlowManager.FabricFlow flow)
         {
+            if (flow.rolls.Count == 0) return;
+
             spool.IsProcessing = true;
 
             FabricRoll firstRoll = flow.rolls[0];
@@ -61,20 +62,22 @@ namespace Com.Hapiga.CoffeeMoe.Manager
             spool.AddFabricUnits(transferAmount);
             firstRoll.RemoveUnits(transferAmount);
 
-            if (spool.IsFull)
-            {
-                spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
-                spool.ResetFabric();
-            }
-
             if (firstRoll.IsEmpty)
             {
-                fabricFlowManager.RemoveFirstRoll(flow.flowId);
+                fabricFlowManager.RemoveFirstRoll(flow.flowId, () =>
+                {
+                    spool.IsProcessing = false;
+                    if (spool.IsFull)
+                    {
+                        spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                        spool.ResetFabric();
+                    }
+                });
             }
-
-            spool.IsProcessing = false;
+            else
+            {
+                spool.IsProcessing = false;
+            }
         }
-
-
     }
 }

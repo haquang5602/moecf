@@ -13,18 +13,19 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             public int flowId;
             public List<FabricRoll> rolls = new List<FabricRoll>();
             [HideInInspector] public float firstRollAppearTime;
+            [HideInInspector] public bool isRemovingFirstRoll = false;
         }
 
         public List<FabricFlow> flows = new List<FabricFlow>();
         public float moveDuration = 0.3f;
         public float cellSpacing = 1f;
 
-
         public void RemoveFirstRoll(int flowId, Action onRemoved = null)
         {
             var flow = flows.Find(f => f.flowId == flowId);
             if (flow == null || flow.rolls.Count == 0) return;
 
+            if (flow.isRemovingFirstRoll) return;
             StartCoroutine(RemoveFirstRollRoutine(flow, onRemoved));
         }
 
@@ -33,7 +34,6 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             var flow = flows.Find(f => f.flowId == flowId);
             if (flow == null)
             {
-
                 flow = new FabricFlow { flowId = flowId };
                 flows.Add(flow);
             }
@@ -58,15 +58,16 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             if (firstRoll != null)
                 firstRoll.IsRemoving = true;
 
+            flow.isRemovingFirstRoll = true;
+
             for (int i = 1; i < flow.rolls.Count; i++)
             {
                 var roll = flow.rolls[i];
-                if (roll != null && !roll.IsRemoving && !roll.IsMoving)
-                {
+                if (roll != null && !roll.IsRemoving)
                     StartCoroutine(MoveDown(roll.transform));
-                }
             }
 
+            yield return null;
             yield return new WaitForSeconds(moveDuration);
 
             if (flow.rolls.Count > 0 && flow.rolls[0] == firstRoll)
@@ -84,14 +85,15 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
             if (flow.rolls.Count > 0 && flow.rolls[0] != null)
                 flow.firstRollAppearTime = Time.time;
+            else
+                flow.firstRollAppearTime = float.MaxValue;
 
             if (firstRoll != null)
                 firstRoll.IsRemoving = false;
 
+            flow.isRemovingFirstRoll = false;
             onRemoved?.Invoke();
         }
-
-
 
         private IEnumerator MoveDown(Transform rollTransform)
         {
@@ -117,10 +119,5 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             if (roll != null)
                 roll.IsMoving = false;
         }
-
-
-
-
-
     }
 }
