@@ -8,13 +8,18 @@ namespace Com.Hapiga.CoffeeMoe.Element
         private Spool spoolA;
         private Spool spoolB;
         private GameObject pairObj;
+        public int Direction { get; private set; }
+
+        public void InitDirection(int dir)
+        {
+            Direction = dir;
+        }
 
         public void Init(Spool a, Spool b, GameObject obj)
         {
             spoolA = a;
             spoolB = b;
             pairObj = obj;
-
             SpoolMoveToSlot.OnSpoolMoved += OnSpoolMoved;
         }
 
@@ -26,7 +31,6 @@ namespace Com.Hapiga.CoffeeMoe.Element
         private void OnSpoolMoved(Spool moved)
         {
             if (moved != spoolA && moved != spoolB) return;
-
             if (pairObj != null) Destroy(pairObj);
 
             Spool other = moved == spoolA ? spoolB : spoolA;
@@ -36,20 +40,11 @@ namespace Com.Hapiga.CoffeeMoe.Element
                 if (slots != null && slots.TryGetFreeSlot(out Transform freeSlot))
                 {
                     var mover = other.GetComponent<SpoolMoveToSlot>();
-                    if (mover != null)
-                    {
-                        mover.MoveToSlot(freeSlot);
-                    }
-                    else
-                    {
-                        other.SetOnSlot(freeSlot);
-                    }
+                    if (mover != null) mover.MoveToSlot(freeSlot);
+                    else other.SetOnSlot(freeSlot);
                 }
             }
-
             Destroy(this);
         }
-
-
     }
 }

@@ -24,7 +24,6 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
         {
             var flow = flows.Find(f => f.flowId == flowId);
             if (flow == null || flow.rolls.Count == 0) return;
-
             if (flow.isRemovingFirstRoll) return;
             StartCoroutine(RemoveFirstRollRoutine(flow, onRemoved));
         }
@@ -84,7 +83,10 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             }
 
             if (flow.rolls.Count > 0 && flow.rolls[0] != null)
+            {
                 flow.firstRollAppearTime = Time.time;
+                flow.rolls[0].CheckAndReveal();
+            }
             else
                 flow.firstRollAppearTime = float.MaxValue;
 
@@ -117,7 +119,10 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             rollTransform.position = end;
 
             if (roll != null)
+            {
                 roll.IsMoving = false;
+                roll.SetRow(roll.GetRow() - 1);
+            }
         }
     }
 }

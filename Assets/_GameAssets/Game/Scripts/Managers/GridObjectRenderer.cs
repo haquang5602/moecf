@@ -7,7 +7,14 @@ using DG.Tweening;
 
 namespace Com.Hapiga.CoffeeMoe.Renderers
 {
-    public enum SpoolState { Hidden = 1, Ice = 2, Pair = 3, LockKey = 4, Pipe = 9 }
+    public enum SpoolState
+    {
+        Hidden = 1,
+        Ice = 2,
+        Pair = 3,
+        LockKey = 4,
+        Pipe = 9
+    }
 
     public class GridObjectRenderer : MonoBehaviour
     {
@@ -152,13 +159,31 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
                 switch ((SpoolState)s)
                 {
-                    case SpoolState.Hidden: spool.InitAsHidden(); hasHidden = true; break;
-                    case SpoolState.Ice: ApplyIceState(obj); break;
-                    case SpoolState.Pair: spool.gameObject.AddComponent<PairMarker>(); break;
+                    case SpoolState.Hidden:
+                        spool.InitAsHidden();
+                        hasHidden = true;
+                        break;
+
+                    case SpoolState.Ice:
+                        ApplyIceState(obj);
+                        break;
+
+                    case SpoolState.Pair:
+                        if (i + 1 >= states.Count)
+                        {
+                            Debug.LogError($"Pair code tại ({spool.Row},{spool.Col}) thiếu hướng!");
+                            break;
+                        }
+                        int dir = states[i + 1];
+                        var pm = spool.gameObject.AddComponent<PairMarker>();
+                        pm.InitDirection(dir);
+                        i++;
+                        break;
                 }
             }
             if (!hasHidden) spool.InitAsNormal(startUpState: spool.Row == 0);
         }
+
 
         private int ApplyLockKeyState(Spool spool, GameObject obj, List<int> states, int index)
         {
@@ -206,19 +231,22 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             {
                 var (r, c) = kv.Key;
                 var spool = kv.Value;
-                if (!spool.TryGetComponent<PairMarker>(out _)) continue;
+                if (!spool.TryGetComponent<PairMarker>(out var pm)) continue;
                 if (paired.Contains((r, c))) continue;
 
                 foreach (var (dr, dc) in new (int dr, int dc)[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
                 {
                     if (!spools.TryGetValue((r + dr, c + dc), out var neighbor)) continue;
-                    if (!neighbor.TryGetComponent<PairMarker>(out _)) continue;
+                    if (!neighbor.TryGetComponent<PairMarker>(out var pm2)) continue;
                     if (paired.Contains((r + dr, c + dc))) continue;
 
-                    SpawnPairObject(spool, neighbor, r, c, r + dr, c + dc);
-                    paired.Add((r, c));
-                    paired.Add((r + dr, c + dc));
-                    break;
+                    if (IsOpposite(pm.Direction, pm2.Direction))
+                    {
+                        SpawnPairObject(spool, neighbor, r, c, r + dr, c + dc, pm.Direction);
+                        paired.Add((r, c));
+                        paired.Add((r + dr, c + dc));
+                        break;
+                    }
                 }
             }
 
@@ -226,11 +254,18 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             {
                 var (r, c) = kv.Key;
                 if (kv.Value.TryGetComponent<PairMarker>(out _) && !paired.Contains((r, c)))
-                    Debug.LogError($"[GridObjectRenderer] Spool Pair tại ({r},{c}) bị lẻ, không có cặp hợp lệ!");
+                    Debug.LogError($"[GridObjectRenderer] Pair spool tại ({r},{c}) không tìm được cặp hợp lệ!");
             }
         }
 
-        private void SpawnPairObject(Spool a, Spool b, int r1, int c1, int r2, int c2)
+        private bool IsOpposite(int d1, int d2)
+        {
+            return (d1 == 1 && d2 == 2) || (d1 == 2 && d2 == 1) ||
+                   (d1 == 3 && d2 == 4) || (d1 == 4 && d2 == 3);
+        }
+
+
+        private void SpawnPairObject(Spool a, Spool b, int r1, int c1, int r2, int c2, int dir)
         {
             GameObject pairPrefab = prefabDatabase.GetPrefab(102);
             if (pairPrefab == null) return;
@@ -240,9 +275,14 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             var pairObj = Instantiate(pairPrefab, transform);
             pairObj.transform.localPosition = mid;
             pairObj.name = $"Pair_{r1}_{c1}_{r2}_{c2}";
+            if (dir == 1 || dir == 2)
+                pairObj.transform.localRotation = Quaternion.Euler(0, 0, 90);
+
             var linker = pairObj.AddComponent<PairMarker>();
             linker.Init(a, b, pairObj);
         }
+
+
 
         public void NotifyCellEmpty(int r, int c)
         {

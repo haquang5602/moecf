@@ -19,3 +19,9 @@ MonoBehaviour:
   - pairId: 1
     type: 1
     prefab: {fileID: 4898322394232796940, guid: 9b75315f7524a054aa6ea3197fc3804d, type: 3}
+  - pairId: 2
+    type: 1
+    prefab: {fileID: 4898322394232796940, guid: 602fa269e6916d547979d74e779336b2, type: 3}
+  - pairId: 2
+    type: 2
+    prefab: {fileID: 8062966907831748607, guid: b133563ea8952f1459981fee25e183ac, type: 3}
