@@ -91,7 +91,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
                 if (grid != null)
                 {
-                    grid.SetNeighborsUp(spool.Row, spool.Col);
                     grid.RevealNeighbors(spool.Row, spool.Col);
                 }
 

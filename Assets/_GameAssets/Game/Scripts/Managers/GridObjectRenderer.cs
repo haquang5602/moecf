@@ -20,6 +20,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
     {
         public ObjectPrefabDatabase prefabDatabase;
         public LockKeyDatabase lockKeyDB;
+        public GridOccupancyManager occupancyManager;
 
         private Dictionary<(int, int), Spool> spools = new();
         private Dictionary<(int, int), Pipe> pipes = new();
@@ -36,6 +37,16 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             isRendering = true;
             ClearChildren();
 
+            if (occupancyManager == null)
+            {
+                occupancyManager = FindObjectOfType<GridOccupancyManager>();
+                if (occupancyManager == null)
+                {
+                    occupancyManager = gameObject.AddComponent<GridOccupancyManager>();
+                }
+            }
+            occupancyManager.Init(config);
+
             Vector3 centerOffset = GetCenterOffset(config);
             for (int r = 0; r < config.rows; r++)
             {
@@ -51,6 +62,12 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             isRendering = false;
             foreach (var pipe in pipes.Values) pipe.TrySpawnNext();
             HandlePairs();
+
+            // cập nhật trạng thái spool theo BFS sau khi render xong
+            foreach (var spool in spools.Values)
+            {
+                UpdateSpoolState(spool);
+            }
         }
 
         private Vector3 GetCenterOffset(GridConfig config) =>
@@ -78,19 +95,14 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             if (!obj.TryGetComponent<Spool>(out var spool)) return;
 
             spool.SetGridPosition(r, c);
-            SetSpoolInitialState(spool, r);
             spools[(r, c)] = spool;
             ApplyStates(spool, obj, prefabId, states);
+
+            occupancyManager.SetOccupied(r, c, true);
         }
 
         private Vector3 GetObjectPosition(int r, int c, GridConfig config, Vector3 centerOffset) =>
             new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
-
-        private void SetSpoolInitialState(Spool spool, int r)
-        {
-            if (r == 0) spool.SetUpState();
-            else spool.SetDownState();
-        }
 
         private bool IsPipe(int objId) => objId.ToString()[0] == '9';
 
@@ -125,7 +137,6 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         private void OnPipeEnd(int baseRow, int baseCol)
         {
             blockedCells.Remove((baseRow, baseCol));
-            SetNeighborsUp(baseRow, baseCol, true);
             RevealNeighbors(baseRow, baseCol, true);
             OnPipeBaseCleared?.Invoke(baseRow, baseCol);
         }
@@ -181,9 +192,8 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                         break;
                 }
             }
-            if (!hasHidden) spool.InitAsNormal(startUpState: spool.Row == 0);
+            if (!hasHidden) spool.InitAsNormal(startUpState: false); // trạng thái sẽ được BFS set lại
         }
-
 
         private int ApplyLockKeyState(Spool spool, GameObject obj, List<int> states, int index)
         {
@@ -264,7 +274,6 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                    (d1 == 3 && d2 == 4) || (d1 == 4 && d2 == 3);
         }
 
-
         private void SpawnPairObject(Spool a, Spool b, int r1, int c1, int r2, int c2, int dir)
         {
             GameObject pairPrefab = prefabDatabase.GetPrefab(102);
@@ -282,22 +291,21 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             linker.Init(a, b, pairObj);
         }
 
-
-
         public void NotifyCellEmpty(int r, int c)
         {
             spools.Remove((r, c));
+            occupancyManager.SetOccupied(r, c, false);
             foreach (var n in new (int, int)[] { (r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1) })
+            {
                 if (pipes.TryGetValue(n, out var pipe) && pipe.IsBaseCell(r, c))
                     pipe.TrySpawnNext();
+            }
+            foreach (var neighbor in GetNeighbors(r, c))
+            {
+                UpdateSpoolState(neighbor);
+            }
         }
 
-        public void SetNeighborsUp(int row, int col, bool ignoreBlocked = false)
-        {
-            if (!ignoreBlocked && blockedCells.Contains((row, col))) return;
-            foreach (var n in GetNeighbors(row, col))
-                if (!n.CanMove) n.SetUpState();
-        }
 
         public void RevealNeighbors(int row, int col, bool ignoreBlocked = false)
         {
@@ -325,7 +333,6 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             if (spools.TryGetValue((r, c), out var s)) list.Add(s);
         }
 
-
         public void SpawnSpoolAt(int r, int c, int prefabId, Vector3? startPos = null, System.Action onBaseEmpty = null)
         {
             if (currentConfig == null) return;
@@ -347,8 +354,8 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             if (!obj.TryGetComponent<Spool>(out var spool)) return;
 
             spool.SetGridPosition(r, c);
-            spool.SetUpState();
             spools[(r, c)] = spool;
+            occupancyManager.SetOccupied(r, c, true);
 
             var tracker = obj.AddComponent<GridSpoolTracker>();
             tracker.Init(this, r, c);
@@ -356,15 +363,38 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             if (startPos != null)
                 obj.transform.DOLocalMove(targetPos, 0.5f).SetEase(DG.Tweening.Ease.OutBack);
 
+            // cập nhật trạng thái dựa vào BFS
+            UpdateSpoolState(spool);
+
             SpoolMoveToSlot.OnSpoolMoved += s =>
             {
                 if (s == spool)
                 {
                     spools.Remove((r, c));
+                    occupancyManager.SetOccupied(r, c, false);
                     onBaseEmpty?.Invoke();
                 }
             };
         }
 
+        private void UpdateSpoolState(Spool spool)
+        {
+            if (spool.Row == 0)
+            {
+                spool.SetUpState();
+                return;
+            }
+
+            var pathFinder = new GridPathFinder(
+                currentConfig.rows,
+                currentConfig.cols,
+                currentConfig.layout,
+                occupancyManager.GetOccupiedGrid()
+            );
+
+            bool canReachTop = pathFinder.HasPathToTop(spool.Row, spool.Col);
+            if (canReachTop) spool.SetUpState();
+            else spool.SetDownState();
+        }
     }
 }
