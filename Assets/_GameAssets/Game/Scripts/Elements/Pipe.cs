@@ -55,7 +55,14 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
             totalQueueCount = ids.Count + existing;
             spawnedCount = 0;
+
+            if (ids.Count > 0)
+            {
+                gridRenderer.MarkBaseReserved(br, bc);
+                gridRenderer.occupancyManager.SetOccupied(br, bc, true);
+            }
         }
+
 
         public void TrySpawnNext()
         {
@@ -65,22 +72,25 @@ namespace Com.Hapiga.CoffeeMoe.Element
             if (gridRenderer.GetSpoolAt(br, bc) != null) return;
 
             int id = spawnQueue.Dequeue();
+            bool wasLastQueued = spawnQueue.Count == 0;
             isSpoolOnBase = true;
-
             gridRenderer.SpawnSpoolAt(br, bc, id, transform.localPosition, () =>
             {
                 isSpoolOnBase = false;
                 spawnedCount++;
-
-                if (spawnQueue.Count == 0)
-                    OnLastSpoolPlaced?.Invoke();
-
                 TrySpawnNext();
 
                 if (spawnedCount >= totalQueueCount)
                     OnPipeQueueComplete?.Invoke();
             });
+
+            if (wasLastQueued)
+            {
+                gridRenderer.UnmarkBaseReserved(br, bc);
+                OnLastSpoolPlaced?.Invoke(); 
+            }
         }
+
 
         public bool IsBaseCell(int r, int c)
         {

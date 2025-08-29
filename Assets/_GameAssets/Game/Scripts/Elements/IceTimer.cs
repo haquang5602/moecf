@@ -1,4 +1,5 @@
-﻿using Com.Hapiga.CoffeeMoe.Renderers;
+﻿using Com.Hapiga.CoffeeMoe.Manager;
+using Com.Hapiga.CoffeeMoe.Renderers;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using UnityEngine;
 
@@ -29,7 +30,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
             if (parentSpool.CanMove)
             {
                 isActive = true;
-                SpoolMoveToSlot.OnSpoolMoved += OnSpoolMoved;
+                TurnManager.OnTurnTaken += OnTurnTaken;
             }
             else
             {
@@ -42,10 +43,9 @@ namespace Com.Hapiga.CoffeeMoe.Element
         private void OnDisable()
         {
             if (isActive)
-                SpoolMoveToSlot.OnSpoolMoved -= OnSpoolMoved;
+                TurnManager.OnTurnTaken -= OnTurnTaken;
 
             parentSpool.OnCanMoveChanged -= OnCanMoveChanged;
-
             GridObjectRenderer.OnPipeBaseCleared -= OnPipeBaseCleared;
         }
 
@@ -74,16 +74,13 @@ namespace Com.Hapiga.CoffeeMoe.Element
             if (canMove && !isActive)
             {
                 isActive = true;
-                SpoolMoveToSlot.OnSpoolMoved += OnSpoolMoved;
+                TurnManager.OnTurnTaken += OnTurnTaken;
             }
         }
 
-        private void OnSpoolMoved(Spool movedSpool)
+        private void OnTurnTaken()
         {
-            if (movedSpool == parentSpool) return;
-
             remainingTurns--;
-
             if (remainingTurns <= 0)
             {
                 Destroy(gameObject);

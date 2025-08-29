@@ -90,6 +90,10 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
             slot.Clear();
         }
+        public bool HasFreeSlot()
+        {
+            return slots.Exists(s => !s.IsOccupied);
+        }
 
         private Slot FindSlot(Transform transform)
         {

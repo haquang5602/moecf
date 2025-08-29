@@ -1,6 +1,7 @@
 ﻿using Com.Hapiga.CoffeeMoe.Manager;
 using Com.Hapiga.CoffeeMoe.Renderers;
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 {
@@ -16,17 +17,15 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         private Transform targetSlot;
 
         public static event System.Action<Spool> OnSpoolMoved;
+        public static event System.Action<Spool, Spool> OnSpoolPairMoved;
+
+        private static HashSet<Spool> suppressed = new HashSet<Spool>();
 
         private void Awake()
         {
             spool = GetComponent<Spool>();
             slotManager = FindObjectOfType<SpoolSlots>();
-            if (slotManager == null)
-                Debug.LogError("Không tìm thấy ISlotManager trong scene");
-
             grid = FindObjectOfType<GridObjectRenderer>();
-            if (grid == null)
-                Debug.LogError("Không tìm thấy GridObjectRenderer trong scene");
         }
 
         private void Update()
@@ -36,14 +35,39 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 MoveToTarget();
             }
 
-            if (Input.GetMouseButtonDown(0) && !isMoving && spool.CanMove && !spool.IsOnSlot)
+            if (Input.GetMouseButtonDown(0) && !isMoving && !spool.IsOnSlot)
             {
                 Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
                 if (Physics.Raycast(ray, out RaycastHit hit))
                 {
                     if (hit.collider != null && hit.collider.transform.IsChildOf(transform))
                     {
-                        TryMoveToSlot();
+                        if (hit.collider.CompareTag("Ice")) return;
+
+                        var booster = FindObjectOfType<BoosterController>();
+                        if (booster != null && booster.IsActive)
+                        {
+                            if (spool.IsDown || spool.IsHidden)
+                            {
+                                if (slotManager != null && slotManager.HasFreeSlot())
+                                {
+                                    spool.SetUpState();
+                                    spool.SetTick(false);
+
+                                    if (spool.CanMove)
+                                    {
+                                        TryMoveToSlot();
+                                        booster.Deactivate();
+                                    }
+                                }
+                            }
+                            return;
+                        }
+
+                        if (spool.CanMove)
+                        {
+                            TryMoveToSlot();
+                        }
                     }
                 }
             }
@@ -65,7 +89,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                         {
                             child.SetParent(null);
                             var km = child.GetComponent<KeyMover>();
-                            km?.MoveToLock(); 
+                            km?.MoveToLock();
                         }
                     }
 
@@ -74,7 +98,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 }
             }
         }
-
 
         private void MoveToTarget()
         {
@@ -89,12 +112,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 spool.SetOnSlot(targetSlot);
                 slotManager.AssignSlot(targetSlot, this);
 
-                if (grid != null)
-                {
-                    grid.RevealNeighbors(spool.Row, spool.Col);
-                }
-
-                OnSpoolMoved?.Invoke(spool);
+                RaiseIndividualMoved(spool);
             }
         }
 
@@ -105,10 +123,32 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             if (slotManager.ReserveSlot(slot, this))
             {
                 grid?.NotifyCellEmpty(spool.Row, spool.Col);
-
                 targetSlot = slot;
                 isMoving = true;
             }
+        }
+
+        public static void SuppressNextIndividualEvents(params Spool[] spools)
+        {
+            foreach (var s in spools)
+            {
+                if (s != null) suppressed.Add(s);
+            }
+        }
+
+        public static void RaiseIndividualMoved(Spool spool)
+        {
+            if (suppressed.Contains(spool))
+            {
+                suppressed.Remove(spool);
+                return;
+            }
+            OnSpoolMoved?.Invoke(spool);
+        }
+
+        public static void RaiseGroupMoved(Spool a, Spool b)
+        {
+            OnSpoolPairMoved?.Invoke(a, b);
         }
     }
 }

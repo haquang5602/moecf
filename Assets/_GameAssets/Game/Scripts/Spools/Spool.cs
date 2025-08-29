@@ -14,20 +14,27 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         [SerializeField] private GameObject upObject;
         [SerializeField] private GameObject downObject;
         [SerializeField] private GameObject hiddenObject;
+        [SerializeField] private GameObject tickObject;
 
         public event System.Action<bool> OnCanMoveChanged;
 
         [SerializeField] private FabricStorage fabricStorage = new FabricStorage();
         [SerializeField] private SlotHandler slotHandler = new SlotHandler();
-
+        private bool isIce = false;
+        public bool IsIce => isIce;
         public int Row { get; private set; }
         public int Col { get; private set; }
         public bool IsProcessing { get; set; }
         public bool IsOnSlot => slotHandler.IsOnSlot;
         public Transform CurrentSlot => slotHandler.CurrentSlot;
         public bool IsFull => fabricStorage.IsFull;
+        public bool IsHidden => hiddenObject != null && hiddenObject.activeSelf;
+        public bool IsDown => downObject != null && downObject.activeSelf;
+
         public int CurrentFabric => fabricStorage.Current;
         public int MaxFabric => fabricStorage.Max;
+
+        public System.Action OnBaseEmpty;
 
         public bool CanMove { get; private set; }
 
@@ -50,6 +57,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void SetStateObjects(bool up, bool down, bool hidden)
         {
+            if (this == null || gameObject == null) return;
             if (upObject != null) upObject.SetActive(up);
             if (downObject != null) downObject.SetActive(down);
             if (hiddenObject != null) hiddenObject.SetActive(hidden);
@@ -69,14 +77,18 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void Reveal()
         {
-            if (hiddenObject != null && hiddenObject.activeSelf)
-                SetUpState();
+           
         }
+
 
         public void SetGridPosition(int row, int col)
         {
             Row = row;
             Col = col;
+        }
+        public void SetIceState(bool active)
+        {
+            isIce = active;
         }
 
         public void SetOnSlot(Transform slot)
@@ -88,6 +100,11 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         {
             slotHandler.ClearSlot();
             fabricStorage.Reset();
+        }
+        public void SetTick(bool active)
+        {
+            if (tickObject != null)
+                tickObject.SetActive(active);
         }
 
         public void AddFabric(int amount) => fabricStorage.Add(amount);

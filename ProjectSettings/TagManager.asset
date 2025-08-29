@@ -38,6 +38,7 @@ TagManager:
   - Bullet
   - BrickStack
   - fightCloud
+  - Ice
   layers:
   - Default
   - TransparentFX

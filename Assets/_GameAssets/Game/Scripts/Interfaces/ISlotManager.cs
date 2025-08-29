@@ -8,5 +8,6 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         bool TryGetFreeSlot(out Transform slot);
         bool ReserveSlot(Transform slot, SpoolMoveToSlot spool);
         void AssignSlot(Transform slot, SpoolMoveToSlot spool);
+        bool HasFreeSlot();
     }
 }

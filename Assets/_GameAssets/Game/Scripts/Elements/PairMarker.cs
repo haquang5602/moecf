@@ -1,3 +1,4 @@
+﻿using Com.Hapiga.CoffeeMoe.Manager;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using UnityEngine;
 
@@ -9,6 +10,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
         private Spool spoolB;
         private GameObject pairObj;
         public int Direction { get; private set; }
+        private bool moveHandled = false;
 
         public void InitDirection(int dir)
         {
@@ -30,7 +32,18 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void OnSpoolMoved(Spool moved)
         {
+            if (moveHandled) return;
             if (moved != spoolA && moved != spoolB) return;
+
+            var booster = FindObjectOfType<BoosterController>();
+            if (booster != null && booster.IsActive)
+            {
+                if (pairObj != null) Destroy(pairObj);
+                moveHandled = true;
+                Destroy(this);
+                return;
+            }
+
             if (pairObj != null) Destroy(pairObj);
 
             Spool other = moved == spoolA ? spoolB : spoolA;
@@ -44,7 +57,13 @@ namespace Com.Hapiga.CoffeeMoe.Element
                     else other.SetOnSlot(freeSlot);
                 }
             }
+
+            moveHandled = true;
+            SpoolMoveToSlot.SuppressNextIndividualEvents(spoolA, spoolB);
+            SpoolMoveToSlot.RaiseGroupMoved(spoolA, spoolB);
+
             Destroy(this);
         }
+
     }
 }
