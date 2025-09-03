@@ -20,12 +20,13 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         public static event System.Action<Spool, Spool> OnSpoolPairMoved;
 
         private static HashSet<Spool> suppressed = new HashSet<Spool>();
+        public static bool ForceBoosterMove = false;
 
         private void Awake()
         {
             spool = GetComponent<Spool>();
-            slotManager = FindObjectOfType<SpoolSlots>();
-            grid = FindObjectOfType<GridObjectRenderer>();
+            slotManager = GameManager.Instance.spoolSlots;
+            grid = GridObjectRenderer.Instance;
         }
 
         private void Update()
@@ -44,7 +45,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                     {
                         if (hit.collider.CompareTag("Ice")) return;
 
-                        var booster = FindObjectOfType<BoosterController>();
+                        var booster = GameManager.Instance.boosterController;
                         if (booster != null && booster.IsActive)
                         {
                             if (spool.IsDown || spool.IsHidden)
@@ -56,6 +57,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
                                     if (spool.CanMove)
                                     {
+                                        SpoolMoveToSlot.ForceBoosterMove = true;
                                         TryMoveToSlot();
                                         booster.Deactivate();
                                     }
@@ -144,6 +146,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 return;
             }
             OnSpoolMoved?.Invoke(spool);
+            ForceBoosterMove = false; 
         }
 
         public static void RaiseGroupMoved(Spool a, Spool b)

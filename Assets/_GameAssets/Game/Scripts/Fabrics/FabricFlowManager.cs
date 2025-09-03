@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using DG.Tweening;
 
 namespace Com.Hapiga.CoffeeMoe.Fabric
 {
@@ -23,9 +24,46 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
         public void RemoveFirstRoll(int flowId, Action onRemoved = null)
         {
             var flow = flows.Find(f => f.flowId == flowId);
-            if (flow == null || flow.rolls.Count == 0) return;
-            if (flow.isRemovingFirstRoll) return;
+            if (flow == null || flow.rolls.Count == 0 || flow.isRemovingFirstRoll) return;
             StartCoroutine(RemoveFirstRollRoutine(flow, onRemoved));
+        }
+
+        private IEnumerator RemoveFirstRollRoutine(FabricFlow flow, Action onRemoved)
+        {
+            if (flow.rolls.Count == 0) yield break;
+
+            var firstRoll = flow.rolls[0];
+            if (firstRoll != null) firstRoll.IsRemoving = true;
+            flow.isRemovingFirstRoll = true;
+
+            for (int i = 1; i < flow.rolls.Count; i++)
+                if (flow.rolls[i] != null)
+                    StartCoroutine(MoveDown(flow.rolls[i].transform));
+
+            yield return new WaitForSeconds(moveDuration);
+
+            if (flow.rolls.Count > 0 && flow.rolls[0] == firstRoll)
+                flow.rolls.RemoveAt(0);
+            else
+                flow.rolls.Remove(firstRoll);
+
+            if (firstRoll != null)
+                Destroy(firstRoll.gameObject);
+
+            if (flow.rolls.Count > 0 && flow.rolls[0] != null)
+            {
+                flow.firstRollAppearTime = Time.time;
+                flow.rolls[0].CheckAndReveal();
+            }
+            else
+            {
+                flow.firstRollAppearTime = float.MaxValue;
+                flows.Remove(flow);
+            }
+
+            if (firstRoll != null) firstRoll.IsRemoving = false;
+            flow.isRemovingFirstRoll = false;
+            onRemoved?.Invoke();
         }
 
         public void AddRoll(int flowId, FabricRoll roll)
@@ -49,73 +87,35 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             return flow.rolls[0];
         }
 
-        private IEnumerator RemoveFirstRollRoutine(FabricFlow flow, Action onRemoved)
+        public float GetFlowXPosition(int flowId, int totalCols)
         {
-            if (flow.rolls.Count == 0) yield break;
-
-            var firstRoll = flow.rolls[0];
-            if (firstRoll != null)
-                firstRoll.IsRemoving = true;
-
-            flow.isRemovingFirstRoll = true;
-
-            for (int i = 1; i < flow.rolls.Count; i++)
-            {
-                var roll = flow.rolls[i];
-                if (roll != null && !roll.IsRemoving)
-                    StartCoroutine(MoveDown(roll.transform));
-            }
-
-            yield return null;
-            yield return new WaitForSeconds(moveDuration);
-
-            if (flow.rolls.Count > 0 && flow.rolls[0] == firstRoll)
-            {
-                if (firstRoll != null)
-                    Destroy(firstRoll.gameObject);
-                flow.rolls.RemoveAt(0);
-            }
-            else
-            {
-                flow.rolls.Remove(firstRoll);
-                if (firstRoll != null)
-                    Destroy(firstRoll.gameObject);
-            }
-
-            if (flow.rolls.Count > 0 && flow.rolls[0] != null)
-            {
-                flow.firstRollAppearTime = Time.time;
-                flow.rolls[0].CheckAndReveal();
-            }
-            else
-                flow.firstRollAppearTime = float.MaxValue;
-
-            if (firstRoll != null)
-                firstRoll.IsRemoving = false;
-
-            flow.isRemovingFirstRoll = false;
-            onRemoved?.Invoke();
+            float half = (totalCols - 1) * cellSpacing / 2f;
+            return flowId * cellSpacing - half;
         }
 
         private IEnumerator MoveDown(Transform rollTransform)
         {
-            FabricRoll roll = rollTransform.GetComponent<FabricRoll>();
-            if (roll != null && roll.IsMoving)
-                yield break;
+            if (rollTransform == null) yield break;
 
+            var roll = rollTransform.GetComponent<FabricRoll>();
             if (roll != null)
-                roll.IsMoving = true;
+                while (roll.IsMoving) yield return null;
+
+            if (roll != null) roll.IsMoving = true;
 
             Vector3 start = rollTransform.position;
             Vector3 end = start + Vector3.down * cellSpacing;
-
             float t = 0f;
+
             while (t < moveDuration)
             {
                 t += Time.deltaTime;
+                if (rollTransform == null) yield break;
                 rollTransform.position = Vector3.Lerp(start, end, t / moveDuration);
                 yield return null;
             }
+
+            if (rollTransform == null) yield break;
             rollTransform.position = end;
 
             if (roll != null)
@@ -123,6 +123,47 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                 roll.IsMoving = false;
                 roll.SetRow(roll.GetRow() - 1);
             }
+        }
+
+        public void ExtractFirstRollToNewFlowAnimated(int flowId, int newFlowId, Vector3 targetPos)
+        {
+            StartCoroutine(ExtractFirstRollRoutine(flowId, newFlowId, targetPos));
+        }
+
+        private IEnumerator ExtractFirstRollRoutine(int flowId, int newFlowId, Vector3 targetPos)
+        {
+            var flow = flows.Find(f => f.flowId == flowId);
+            if (flow == null || flow.rolls.Count == 0) yield break;
+
+            var firstRoll = flow.rolls[0];
+            if (firstRoll == null) yield break;
+
+            flow.rolls.RemoveAt(0);
+
+            for (int i = 0; i < flow.rolls.Count; i++)
+                if (flow.rolls[i] != null)
+                    StartCoroutine(MoveDown(flow.rolls[i].transform));
+
+            Vector3 startPos = firstRoll.transform.position;
+            firstRoll.transform.position = startPos;
+
+            yield return firstRoll.transform.DOMove(targetPos, moveDuration).SetEase(Ease.OutQuad).WaitForCompletion();
+
+            var newFlow = flows.Find(f => f.flowId == newFlowId);
+            if (newFlow == null)
+            {
+                newFlow = new FabricFlow { flowId = newFlowId };
+                flows.Add(newFlow);
+            }
+
+            newFlow.rolls.Add(firstRoll);
+            firstRoll.transform.position = targetPos;
+            firstRoll.SetRow(0);
+
+            if (flow.rolls.Count == 0)
+                flows.Remove(flow);
+
+            yield break;
         }
     }
 }

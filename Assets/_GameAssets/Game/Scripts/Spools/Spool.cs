@@ -21,6 +21,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         [SerializeField] private FabricStorage fabricStorage = new FabricStorage();
         [SerializeField] private SlotHandler slotHandler = new SlotHandler();
         private bool isIce = false;
+        private bool isBeingDestroyed = false;
         public bool IsIce => isIce;
         public int Row { get; private set; }
         public int Col { get; private set; }
@@ -43,6 +44,10 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             SetStateObjects(false, false, false);
         }
 
+        private void OnDestroy()
+        {
+            isBeingDestroyed = true;
+        }
         public void InitAsHidden()
         {
             SetStateObjects(up: false, down: false, hidden: true);
@@ -58,6 +63,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         private void SetStateObjects(bool up, bool down, bool hidden)
         {
             if (this == null || gameObject == null) return;
+            if (isBeingDestroyed) return;
             if (upObject != null) upObject.SetActive(up);
             if (downObject != null) downObject.SetActive(down);
             if (hiddenObject != null) hiddenObject.SetActive(hidden);

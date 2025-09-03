@@ -37,7 +37,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
                 parentSpool.OnCanMoveChanged += OnCanMoveChanged;
             }
 
-            GridObjectRenderer.OnPipeBaseCleared += OnPipeBaseCleared;
+            GridObjectRenderer.Instance.OnPipeBaseCleared += OnPipeBaseCleared;
         }
 
         private void OnDisable()
@@ -46,7 +46,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
                 TurnManager.OnTurnTaken -= OnTurnTaken;
 
             parentSpool.OnCanMoveChanged -= OnCanMoveChanged;
-            GridObjectRenderer.OnPipeBaseCleared -= OnPipeBaseCleared;
+            GridObjectRenderer.Instance.OnPipeBaseCleared -= OnPipeBaseCleared;
         }
 
         private void OnPipeBaseCleared(int row, int col)

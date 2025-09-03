@@ -20,6 +20,12 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
         [HideInInspector] public bool IsMoving = false;
         [HideInInspector] public bool IsRemoving = false;
+        [HideInInspector] public Vector3 InitialPosition;
+
+        private void Awake()
+        {
+            InitialPosition = transform.position;
+        }
 
         public void SetRow(int r) => row = r;
         public int GetRow() => row;

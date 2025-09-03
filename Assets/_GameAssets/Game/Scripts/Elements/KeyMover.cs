@@ -12,7 +12,7 @@ public class KeyMover : MonoBehaviour
 
     private void Awake()
     {
-        grid = FindObjectOfType<GridObjectRenderer>();
+        grid = GridObjectRenderer.Instance;
     }
 
     public void MoveToLock()

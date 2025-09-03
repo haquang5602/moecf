@@ -4,6 +4,8 @@ using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using Com.Hapiga.CoffeeMoe.Element;
 using Com.Hapiga.CoffeeMoe.Data;
 using DG.Tweening;
+using Com.Hapiga.Scheherazade.Common.Singleton;
+using Com.Hapiga.CoffeeMoe.Manager;
 
 namespace Com.Hapiga.CoffeeMoe.Renderers
 {
@@ -16,7 +18,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         Pipe = 9
     }
 
-    public class GridObjectRenderer : MonoBehaviour
+    public class GridObjectRenderer : SingletonBehavior<GridObjectRenderer>
     {
         public ObjectPrefabDatabase prefabDatabase;
         public LockKeyDatabase lockKeyDB;
@@ -28,7 +30,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         private bool isRendering;
         private HashSet<(int, int)> blockedCells = new();
         private HashSet<(int, int)> reservedBaseCells = new();
-        public static event System.Action<int, int> OnPipeBaseCleared;
+        public event System.Action<int, int> OnPipeBaseCleared;
 
         #region Public API
 
@@ -47,7 +49,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
             if (occupancyManager == null)
             {
-                occupancyManager = FindObjectOfType<GridOccupancyManager>();
+                occupancyManager = GameManager.Instance.gridOccupancyManager;
                 if (occupancyManager == null)
                 {
                     occupancyManager = gameObject.AddComponent<GridOccupancyManager>();

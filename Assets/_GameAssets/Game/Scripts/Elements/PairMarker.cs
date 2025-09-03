@@ -34,22 +34,19 @@ namespace Com.Hapiga.CoffeeMoe.Element
         {
             if (moveHandled) return;
             if (moved != spoolA && moved != spoolB) return;
-
-            var booster = FindObjectOfType<BoosterController>();
-            if (booster != null && booster.IsActive)
+            if (SpoolMoveToSlot.ForceBoosterMove)
             {
                 if (pairObj != null) Destroy(pairObj);
                 moveHandled = true;
                 Destroy(this);
                 return;
             }
-
             if (pairObj != null) Destroy(pairObj);
 
             Spool other = moved == spoolA ? spoolB : spoolA;
             if (other != null && !other.IsOnSlot)
             {
-                var slots = FindObjectOfType<SpoolSlots>();
+                var slots = GameManager.Instance.spoolSlots;
                 if (slots != null && slots.TryGetFreeSlot(out Transform freeSlot))
                 {
                     var mover = other.GetComponent<SpoolMoveToSlot>();
@@ -64,6 +61,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
             Destroy(this);
         }
+
 
     }
 }
