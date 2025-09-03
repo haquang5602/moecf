@@ -15,6 +15,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         private GridObjectRenderer grid;
         private bool isMoving = false;
         private Transform targetSlot;
+        public bool IsAnimating => isMoving;
 
         public static event System.Action<Spool> OnSpoolMoved;
         public static event System.Action<Spool, Spool> OnSpoolPairMoved;
@@ -46,7 +47,11 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                         if (hit.collider.CompareTag("Ice")) return;
 
                         var booster = GameManager.Instance.boosterController;
-                        if (booster != null && booster.IsActive)
+                        if (booster != null && booster.Booster3Active)
+                        {
+                            return; 
+                        }
+                        if (booster != null && booster.Booster1Active)
                         {
                             if (spool.IsDown || spool.IsHidden)
                             {

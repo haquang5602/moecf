@@ -57,27 +57,24 @@ namespace Com.Hapiga.CoffeeMoe.Manager
             spool.IsProcessing = true;
 
             FabricRoll firstRoll = flow.rolls[0];
-            int transferAmount = Mathf.Min(spool.MaxFabric - spool.CurrentFabric, firstRoll.UnitAmount);
+            int transferAmount = Mathf.Min(spool.RemainingFabric, firstRoll.UnitAmount);
 
             spool.AddFabricUnits(transferAmount);
             firstRoll.RemoveUnits(transferAmount);
 
+            spool.IsProcessing = false;
+
+            if (spool.RemainingFabric == 0)
+            {
+                spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                spool.ResetFabric();
+            }
+
             if (firstRoll.IsEmpty)
             {
-                fabricFlowManager.RemoveFirstRoll(flow.flowId, () =>
-                {
-                    spool.IsProcessing = false;
-                    if (spool.IsFull)
-                    {
-                        spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
-                        spool.ResetFabric();
-                    }
-                });
-            }
-            else
-            {
-                spool.IsProcessing = false;
+                fabricFlowManager.RemoveFirstRoll(flow.flowId, null);
             }
         }
+
     }
 }

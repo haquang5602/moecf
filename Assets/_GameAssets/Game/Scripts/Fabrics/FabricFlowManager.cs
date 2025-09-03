@@ -1,8 +1,9 @@
-﻿using System;
+﻿using DG.Tweening;
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using DG.Tweening;
 
 namespace Com.Hapiga.CoffeeMoe.Fabric
 {
@@ -20,6 +21,19 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
         public List<FabricFlow> flows = new List<FabricFlow>();
         public float moveDuration = 0.3f;
         public float cellSpacing = 1f;
+
+        public bool IsAnimating
+        {
+            get
+            {
+                foreach (var flow in flows)
+                {
+                    if (flow.rolls.Any(r => r != null && r.IsMoving))
+                        return true;
+                }
+                return false;
+            }
+        }
 
         public void RemoveFirstRoll(int flowId, Action onRemoved = null)
         {
@@ -79,6 +93,31 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             if (flow.rolls.Count == 1)
                 flow.firstRollAppearTime = Time.time;
         }
+        public void RemoveRollAndShift(FabricRoll roll)
+        {
+            foreach (var flow in flows)
+            {
+                int index = flow.rolls.IndexOf(roll);
+                if (index >= 0)
+                {
+                    flow.rolls.RemoveAt(index);
+                    Destroy(roll.gameObject);
+
+                    for (int i = index; i < flow.rolls.Count; i++)
+                    {
+                        var r = flow.rolls[i];
+                        if (r != null)
+                            StartCoroutine(MoveDown(r.transform));
+                    }
+
+                    if (flow.rolls.Count == 0)
+                        flows.Remove(flow);
+
+                    break;
+                }
+            }
+        }
+
 
         public FabricRoll GetFirstRoll(int flowId)
         {
@@ -121,7 +160,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             if (roll != null)
             {
                 roll.IsMoving = false;
-                roll.SetRow(roll.GetRow() - 1);
+                roll.SetRow(roll.Row - 1);
             }
         }
 

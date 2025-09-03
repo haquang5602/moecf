@@ -17,18 +17,37 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
         private bool isOnline = true;
         private int row;
+        private int col;
 
         [HideInInspector] public bool IsMoving = false;
         [HideInInspector] public bool IsRemoving = false;
         [HideInInspector] public Vector3 InitialPosition;
+
 
         private void Awake()
         {
             InitialPosition = transform.position;
         }
 
-        public void SetRow(int r) => row = r;
-        public int GetRow() => row;
+        public int Row => row;
+        public void SetRow(int r)
+        {
+            row = r;
+            UpdateZPosition();
+        }
+
+        public int Col => col;
+        public void SetCol(int c)
+        {
+            col = c;
+        }
+
+        private void UpdateZPosition()
+        {
+            Vector3 pos = transform.localPosition;
+            pos.z = -1f + row * 0.01f;
+            transform.localPosition = pos;
+        }
 
         public void SetHiddenState(bool hidden)
         {
@@ -53,7 +72,6 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             if (!isOnline && row == 0)
                 ShowOnline();
         }
-
         public int RemoveUnits(int amount)
         {
             int removed = Mathf.Min(unitAmount, amount);

@@ -41,6 +41,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             fabric.name = $"Fabric_{fabricId}_{row}_{col}";
             var roll = fabric.GetComponent<FabricRoll>();
             roll.SetRow(row);
+            roll.SetCol(col);
             roll.SetHiddenState(hidden);
             AddRollToFlowManager(col, roll);
         }

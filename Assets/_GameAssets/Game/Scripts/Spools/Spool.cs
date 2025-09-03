@@ -1,7 +1,6 @@
-﻿using Com.Hapiga.CoffeeMoe.Data;
-using Com.Hapiga.CoffeeMoe.Fabric;
+﻿using Com.Hapiga.CoffeeMoe.Fabric;
+using Com.Hapiga.CoffeeMoe.Manager;
 using UnityEngine;
-using Com.Hapiga.CoffeeMoe.Renderers;
 
 namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 {
@@ -14,7 +13,9 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         [SerializeField] private GameObject upObject;
         [SerializeField] private GameObject downObject;
         [SerializeField] private GameObject hiddenObject;
+        [Header("IconBooster")]
         [SerializeField] private GameObject tickObject;
+        [SerializeField] private GameObject cutObject;
 
         public event System.Action<bool> OnCanMoveChanged;
 
@@ -34,9 +35,9 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public int CurrentFabric => fabricStorage.Current;
         public int MaxFabric => fabricStorage.Max;
+        public int RemainingFabric => MaxFabric - CurrentFabric;
 
         public System.Action OnBaseEmpty;
-
         public bool CanMove { get; private set; }
 
         private void Awake()
@@ -48,9 +49,10 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         {
             isBeingDestroyed = true;
         }
+
         public void InitAsHidden()
         {
-            SetStateObjects(up: false, down: false, hidden: true);
+            SetStateObjects(false, false, true);
             CanMove = false;
         }
 
@@ -73,25 +75,36 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void SetUpState()
         {
-            SetStateObjects(up: true, down: false, hidden: false);
+            SetStateObjects(true, false, false);
         }
 
         public void SetDownState()
         {
-            SetStateObjects(up: false, down: true, hidden: false);
+            SetStateObjects(false, true, false);
         }
 
-        public void Reveal()
+        private void Update()
         {
-           
-        }
+            if (!IsOnSlot) return;
+            if (!Input.GetMouseButtonDown(0)) return;
 
+            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+            if (Physics.Raycast(ray, out RaycastHit hit))
+            {
+                if (hit.collider != null && hit.collider.transform.IsChildOf(transform))
+                {
+                    var boosterCtrl = FindObjectOfType<BoosterController>();
+                    boosterCtrl?.HandleBooster3Click(this);
+                }
+            }
+        }
 
         public void SetGridPosition(int row, int col)
         {
             Row = row;
             Col = col;
         }
+
         public void SetIceState(bool active)
         {
             isIce = active;
@@ -107,10 +120,17 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             slotHandler.ClearSlot();
             fabricStorage.Reset();
         }
+
         public void SetTick(bool active)
         {
             if (tickObject != null)
                 tickObject.SetActive(active);
+        }
+
+        public void SetCutObjectActive(bool active)
+        {
+            if (cutObject != null)
+                cutObject.SetActive(active);
         }
 
         public void AddFabric(int amount) => fabricStorage.Add(amount);

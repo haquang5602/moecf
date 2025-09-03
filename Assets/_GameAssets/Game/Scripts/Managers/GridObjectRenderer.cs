@@ -36,8 +36,14 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         public IEnumerable<Spool> GetAllSpools()
         {
-            return spools.Values;
+            foreach (Transform child in transform)
+            {
+                var spool = child.GetComponent<Spool>();
+                if (spool != null)
+                    yield return spool;
+            }
         }
+
 
         public void RenderObjects(GridConfig config)
         {
