@@ -17,6 +17,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         private void Start()
         {
             Initialize();
+            LevelStateManager.Instance.StartLevel(60);
             //LevelManager.Instance.Initialize();
 
             //UILoadingScreen.StartUILoading();

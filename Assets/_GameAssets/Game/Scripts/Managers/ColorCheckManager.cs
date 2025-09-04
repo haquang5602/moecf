@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
-using UnityEngine;
-using Com.Hapiga.CoffeeMoe.Fabric;
+﻿using Com.Hapiga.CoffeeMoe.Fabric;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
+using UnityEngine;
 
 namespace Com.Hapiga.CoffeeMoe.Manager
 {
@@ -9,10 +8,14 @@ namespace Com.Hapiga.CoffeeMoe.Manager
     {
         [SerializeField] private FabricFlowManager fabricFlowManager;
         [SerializeField] private SpoolSlots spoolSlots;
+        [SerializeField] private float loseDelay = 0.5f;
+
+        private float loseCheckTimer = -1f;
 
         private void Update()
         {
             ProcessSpools();
+            HandleLoseCheck();
         }
 
         private void ProcessSpools()
@@ -40,7 +43,6 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
                 var firstRoll = flow.rolls[0];
                 if (firstRoll.IsRemoving) continue;
-
                 if (firstRoll.FabricID != spool.SpoolID) continue;
 
                 if (chosenFlow == null || flow.firstRollAppearTime < chosenFlow.firstRollAppearTime)
@@ -72,9 +74,48 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
             if (firstRoll.IsEmpty)
             {
-                fabricFlowManager.RemoveFirstRoll(flow.flowId, null);
+                fabricFlowManager.RemoveFirstRoll(flow.flowId);
             }
         }
 
+        private void HandleLoseCheck()
+        {
+            if (spoolSlots == null || fabricFlowManager == null) return;
+
+            bool danger = !spoolSlots.HasFreeSlot() && !fabricFlowManager.IsAnimating && !HasAnyMatchingSpool();
+
+            if (danger)
+            {
+                if (loseCheckTimer < 0f)
+                {
+   
+                    loseCheckTimer = Time.time;
+                }
+                else if (Time.time - loseCheckTimer >= loseDelay)
+                {
+                    LevelStateManager.Instance?.LoseLevel();
+                    loseCheckTimer = -1f; 
+                }
+            }
+            else
+            {
+                loseCheckTimer = -1f;
+            }
+        }
+
+        private bool HasAnyMatchingSpool()
+        {
+            foreach (var spool in spoolSlots.GetSpoolsOnSlots())
+            {
+                foreach (var flow in fabricFlowManager.flows)
+                {
+                    if (flow.rolls.Count == 0 || flow.rolls[0] == null) continue;
+                    var firstRoll = flow.rolls[0];
+                    if (firstRoll.IsRemoving) continue;
+                    if (firstRoll.FabricID == spool.SpoolID) return true;
+                }
+            }
+            return false;
+        }
     }
 }

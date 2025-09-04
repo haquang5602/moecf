@@ -26,11 +26,6 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         [SerializeField] private LevelManager levelManager;
 
-        private void Start()
-        {
-            StartLevel(60);
-        }
-
         public void StartLevel(int levelIndex)
         {
             levelManager.StartLevel(levelIndex);

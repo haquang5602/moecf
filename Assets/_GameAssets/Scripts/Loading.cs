@@ -19,7 +19,7 @@ public class Loading : MonoBehaviour
         timer = 0;
 
         yield return new WaitUntil(() => AdManager.Instance.IsAppOpenAdsLoaded() || timer > timeCheck);
-        SceneManager.LoadScene("Main");
+        SceneManager.LoadScene("Game");
     }
     void Update()
     {
