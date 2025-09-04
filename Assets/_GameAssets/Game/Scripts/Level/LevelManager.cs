@@ -28,7 +28,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
                     currentLevelConfig = JsonUtility.FromJson<LevelConfig>(jsonFile.text);
                     if (currentLevelConfig != null)
                     {
-                        Debug.Log($"Load thành công LevelConfig sau {i + 1} lần thử!");
+                        //Debug.Log($"Load thành công LevelConfig sau {i + 1} lần thử!");
 
                         gridBaseRenderer.RenderBase(currentLevelConfig.sharedGrid);
                         gridObjectRenderer.RenderObjects(currentLevelConfig.sharedGrid);

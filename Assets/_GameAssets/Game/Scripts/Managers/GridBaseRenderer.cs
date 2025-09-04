@@ -20,8 +20,8 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
 
             float totalWidth = (config.cols - 1) * config.cellSpacing;
-            float totalHeight = (config.rows - 1) * config.cellSpacing;
-            Vector3 centerOffset = new Vector3(totalWidth / 2f, -totalHeight / 2f, 0);
+            Vector3 centerOffset = new Vector3(totalWidth / 2f, 0, 0);
+
 
             for (int r = 0; r < config.rows; r++)
             {

@@ -159,7 +159,12 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         #region Internal Helpers
 
         private Vector3 GetCenterOffset(GridConfig config) =>
-            new Vector3((config.cols - 1) * config.cellSpacing / 2f, -(config.rows - 1) * config.cellSpacing / 2f, 0);
+    new Vector3(
+        (config.cols - 1) * config.cellSpacing / 2f,
+        0,
+        0
+    );
+
 
         private void ClearChildren()
         {
@@ -192,7 +197,12 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         private Vector3 GetObjectPosition(int r, int c, GridConfig config, Vector3 centerOffset) =>
             new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
 
-        private bool IsPipe(int objId) => objId.ToString()[0] == '9';
+        private bool IsPipe(int objId)
+        {
+            string idStr = objId.ToString();
+            return idStr.Length > 1 && idStr[0] == '9';
+        }
+
 
         private void SpawnPipe(GridConfig config, int r, int c, int objId, Vector3 centerOffset)
         {

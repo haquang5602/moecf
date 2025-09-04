@@ -40,3 +40,6 @@ sysinfo.txt
 # Crashlytics generated file
 Assets/StreamingAssets/crashlytics-build.properties
 
+# Scene templates (editor convenience, not needed for runtime)
+*.scenetemplate
+

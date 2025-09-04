@@ -2,7 +2,7 @@
   "sharedGrid": {
     "rows": 7,
     "cols": 7,
-    "cellSpacing": 1,
+    "cellSpacing": 1.2,
     "layout": [
       1,3,22,0,1,4,1,
       4122,2,13,4111,9232124,0,2,

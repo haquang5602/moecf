@@ -1,0 +1,25 @@
+{
+  "sharedGrid": {
+    "rows": 3,
+    "cols": 2,
+    "cellSpacing": 1.2,
+    "layout": [
+      2, 1,
+      1, 2,
+      2, 1
+    ]
+  },
+  "fabricGrid": {
+    "rows": 6,
+    "cols": 3,
+    "cellSpacing": 1.2,
+    "layout": [
+      1, 2, 2,
+      2, 1, 1,
+      2, 1, 2,
+      1, 1, 1,
+      2, 2, 1,
+      1, 2, 2
+    ]
+  }
+}

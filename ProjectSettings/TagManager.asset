@@ -55,15 +55,15 @@ TagManager:
   - Player
   - IgnorePlayerCollider
   - IgnoreSameTypeAndPlayer
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Blue
+  - Brown
+  - Cyan
+  - Green
+  - Orange
+  - Pink
+  - Purple
+  - Red
+  - White
   - 
   - 
   - 
