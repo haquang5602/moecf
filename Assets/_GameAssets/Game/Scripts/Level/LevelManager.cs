@@ -1,51 +1,52 @@
-﻿// LevelManager.cs
-using Com.Hapiga.CoffeeMoe.Renderers;
+﻿using Com.Hapiga.CoffeeMoe.Renderers;
 using UnityEngine;
+using System.Collections;
 
 namespace Com.Hapiga.CoffeeMoe.Manager
 {
     public class LevelManager : MonoBehaviour
     {
-        public string configFile = "Configs/map01";
         public GridBaseRenderer gridBaseRenderer;
         public GridObjectRenderer gridObjectRenderer;
         public GridFabricRenderer gridFabricRenderer;
 
         private LevelConfig currentLevelConfig;
 
-        private void Start()
+        public void StartLevel(int levelIndex)
         {
-            StartLevel();
+            string configFile = $"Configs/Level_{levelIndex}";
+            StartCoroutine(LoadLevelConfigWithRetry(configFile, 5, 0.5f));
         }
 
-        public void StartLevel()
+        private IEnumerator LoadLevelConfigWithRetry(string configFile, int maxRetry, float delay)
         {
-            currentLevelConfig = LoadLevelConfig(configFile);
-            if (currentLevelConfig == null)
+            for (int i = 0; i < maxRetry; i++)
             {
-                Debug.LogError("Không load được LevelConfig!");
-                return;
+                TextAsset jsonFile = Resources.Load<TextAsset>(configFile);
+                if (jsonFile != null)
+                {
+                    currentLevelConfig = JsonUtility.FromJson<LevelConfig>(jsonFile.text);
+                    if (currentLevelConfig != null)
+                    {
+                        Debug.Log($"Load thành công LevelConfig sau {i + 1} lần thử!");
+
+                        gridBaseRenderer.RenderBase(currentLevelConfig.sharedGrid);
+                        gridObjectRenderer.RenderObjects(currentLevelConfig.sharedGrid);
+                        gridFabricRenderer.RenderFabric(currentLevelConfig.fabricGrid);
+                        yield break;
+                    }
+                }
+
+                Debug.LogWarning($"Lần thử {i + 1}/{maxRetry} load config thất bại: {configFile}");
+                yield return new WaitForSeconds(delay);
             }
 
-            // render dựa trên config đã load
-            gridBaseRenderer.RenderBase(currentLevelConfig.sharedGrid);
-            gridObjectRenderer.RenderObjects(currentLevelConfig.sharedGrid);
-            gridFabricRenderer.RenderFabric(currentLevelConfig.fabricGrid);
-        }
-
-        private LevelConfig LoadLevelConfig(string configFile)
-        {
-            TextAsset jsonFile = Resources.Load<TextAsset>(configFile);
-            if (jsonFile == null)
-            {
-                Debug.LogError($"Không tìm thấy file config ở Resources/{configFile}.json");
-                return null;
-            }
-            return JsonUtility.FromJson<LevelConfig>(jsonFile.text);
+            Debug.LogError($"Không load được LevelConfig sau {maxRetry} lần thử! {configFile}");
+            // load default file
         }
     }
-
 }
+
 
 
 
