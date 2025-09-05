@@ -17,6 +17,8 @@ namespace Com.Hapiga.CoffeeMoe.Element
         private int totalQueueCount;
         private int spawnedCount;
 
+        [SerializeField] private Transform pipeVisual;
+
         public event System.Action OnPipeQueueComplete;
         public event System.Action OnLastSpoolPlaced;
 
@@ -27,6 +29,8 @@ namespace Com.Hapiga.CoffeeMoe.Element
         {
             gridRenderer = renderer;
             isSpoolOnBase = false;
+            if (pipeVisual == null && transform.childCount > 0)
+                pipeVisual = transform.GetChild(0);
         }
 
         public void SetGridPosition(int r, int c) { row = r; col = c; }
@@ -36,13 +40,15 @@ namespace Com.Hapiga.CoffeeMoe.Element
             direction = dir;
             float angle = dir switch
             {
-                PipeDirection.Up => 0,
-                PipeDirection.Right => -90,
-                PipeDirection.Down => 180,
-                PipeDirection.Left => 90,
+                PipeDirection.Up => -90,
+                PipeDirection.Right => 0,
+                PipeDirection.Down => 90,
+                PipeDirection.Left => 180,
                 _ => 0
             };
-            transform.localEulerAngles = new(0, 0, angle);
+
+            if (pipeVisual != null)
+                pipeVisual.localEulerAngles = new Vector3(0, angle, 0);
         }
 
         public void SetQueue(List<int> ids)
@@ -63,7 +69,6 @@ namespace Com.Hapiga.CoffeeMoe.Element
             }
         }
 
-
         public void TrySpawnNext()
         {
             if (spawnQueue.Count == 0 || gridRenderer == null || isSpoolOnBase) return;
@@ -74,6 +79,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
             int id = spawnQueue.Dequeue();
             bool wasLastQueued = spawnQueue.Count == 0;
             isSpoolOnBase = true;
+
             gridRenderer.SpawnSpoolAt(br, bc, id, transform.localPosition, () =>
             {
                 isSpoolOnBase = false;
@@ -87,10 +93,9 @@ namespace Com.Hapiga.CoffeeMoe.Element
             if (wasLastQueued)
             {
                 gridRenderer.UnmarkBaseReserved(br, bc);
-                OnLastSpoolPlaced?.Invoke(); 
+                OnLastSpoolPlaced?.Invoke();
             }
         }
-
 
         public bool IsBaseCell(int r, int c)
         {

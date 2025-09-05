@@ -228,7 +228,7 @@ MonoBehaviour:
   fabricDB: {fileID: 11400000, guid: 1d9ed7208dcad984b8f2047a528b7aad, type: 2}
   basePrefab: {fileID: 6079552457738293987, guid: 94e063425fe8d2443b00afeb154a4c3d, type: 3}
   preloadObject: 0
-  preloadFabric: 50
+  preloadFabric: 10
   preloadBase: 80
 --- !u!1 &561994022
 GameObject:

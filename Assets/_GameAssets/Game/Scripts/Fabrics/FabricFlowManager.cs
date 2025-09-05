@@ -1,5 +1,4 @@
-﻿using Com.Hapiga.CoffeeMoe.Common;
-using Com.Hapiga.CoffeeMoe.Manager;
+﻿using Com.Hapiga.CoffeeMoe.Manager;
 using DG.Tweening;
 using System;
 using System.Collections;
@@ -41,6 +40,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
         {
             var flow = flows.Find(f => f.flowId == flowId);
             if (flow == null || flow.rolls.Count == 0 || flow.isRemovingFirstRoll) return;
+
             StartCoroutine(RemoveFirstRollRoutine(flow, onRemoved));
         }
 
@@ -52,16 +52,25 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             if (firstRoll != null) firstRoll.IsRemoving = true;
             flow.isRemovingFirstRoll = true;
 
-            flow.rolls.RemoveAt(0);
-            if (firstRoll != null)
-                PoolManager.Instance.Return(firstRoll.gameObject);
-
-
-            for (int i = 0; i < flow.rolls.Count; i++)
+            for (int i = 1; i < flow.rolls.Count; i++)
                 if (flow.rolls[i] != null)
                     StartCoroutine(MoveDown(flow.rolls[i].transform));
 
-            yield return new WaitForSeconds(moveDuration);
+            if (firstRoll != null)
+            {
+                yield return firstRoll.transform
+                    .DOScale(Vector3.zero, moveDuration)
+                    .SetEase(Ease.InBack)
+                    .WaitForCompletion();
+            }
+
+            if (flow.rolls.Count > 0 && flow.rolls[0] == firstRoll)
+                flow.rolls.RemoveAt(0);
+            else
+                flow.rolls.Remove(firstRoll);
+
+            if (firstRoll != null)
+                Destroy(firstRoll.gameObject);
 
             if (flow.rolls.Count > 0 && flow.rolls[0] != null)
             {
@@ -74,14 +83,14 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                 flows.Remove(flow);
             }
 
-            flow.isRemovingFirstRoll = false;
             if (firstRoll != null) firstRoll.IsRemoving = false;
+            flow.isRemovingFirstRoll = false;
+
             onRemoved?.Invoke();
 
             if (flows.Count == 0)
                 LevelStateManager.Instance?.WinLevel();
         }
-
 
         public void AddRoll(int flowId, FabricRoll roll)
         {
@@ -105,8 +114,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                 if (index >= 0)
                 {
                     flow.rolls.RemoveAt(index);
-                    PoolManager.Instance.Return(roll.gameObject);
-
+                    Destroy(roll.gameObject);
 
                     for (int i = index; i < flow.rolls.Count; i++)
                     {

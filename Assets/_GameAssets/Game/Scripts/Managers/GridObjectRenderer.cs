@@ -27,7 +27,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private Dictionary<(int, int), Spool> spools = new();
         private Dictionary<(int, int), Pipe> pipes = new();
-        private GridConfig currentConfig;
+        public GridConfig currentConfig;
         private bool isRendering;
         private HashSet<(int, int)> blockedCells = new();
         private HashSet<(int, int)> reservedBaseCells = new();
@@ -110,13 +110,8 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             GameObject prefab = prefabDatabase.GetPrefab(prefabId);
             if (prefab == null) return;
 
-            Vector3 centerOffset = new Vector3(
-                (currentConfig.cols - 1) * currentConfig.cellSpacing / 2f,
-                -(currentConfig.rows - 1) * currentConfig.cellSpacing / 2f,
-                0
-            );
-
-            Vector3 targetPos = new Vector3(c * currentConfig.cellSpacing, -r * currentConfig.cellSpacing, -0.5f) - centerOffset;
+            Vector3 centerOffset = GetCenterOffset(currentConfig);
+            Vector3 targetPos = GetObjectPosition(r, c, currentConfig, centerOffset);
             GameObject obj = PoolManager.Instance.Get(prefab, transform);
             if (obj.TryGetComponent<Spool>(out var spool))
             {
@@ -150,8 +145,11 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
         }
 
-        private Vector3 GetCenterOffset(GridConfig config) =>
+        public Vector3 GetCenterOffset(GridConfig config) =>
             new Vector3((config.cols - 1) * config.cellSpacing / 2f, 0, 0);
+
+        public Vector3 GetObjectPosition(int r, int c, GridConfig config, Vector3 centerOffset) =>
+            new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
 
         private void ClearChildren()
         {
@@ -181,9 +179,6 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
         }
 
-        private Vector3 GetObjectPosition(int r, int c, GridConfig config, Vector3 centerOffset) =>
-            new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
-
         private bool IsPipe(int objId) => objId.ToString().Length > 1 && objId.ToString()[0] == '9';
 
         private void SpawnPipe(GridConfig config, int r, int c, int objId, Vector3 centerOffset)
@@ -197,7 +192,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             if (pipePrefab == null) return;
 
             GameObject obj = Instantiate(pipePrefab, transform);
-            obj.transform.localPosition = new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
+            obj.transform.localPosition = GetObjectPosition(r, c, config, centerOffset);
             obj.name = $"Pipe_{objId}_{r}_{c}";
 
             if (obj.TryGetComponent<Pipe>(out var pipe))

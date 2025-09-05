@@ -64,17 +64,28 @@ namespace Com.Hapiga.CoffeeMoe.Manager
             spool.AddFabricUnits(transferAmount);
             firstRoll.RemoveUnits(transferAmount);
 
-            spool.IsProcessing = false;
-
-            if (spool.RemainingFabric == 0)
-            {
-                spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
-                spool.ResetFabric();
-            }
-
             if (firstRoll.IsEmpty)
             {
-                fabricFlowManager.RemoveFirstRoll(flow.flowId);
+                fabricFlowManager.RemoveFirstRoll(flow.flowId, () =>
+                {
+                    if (spool.RemainingFabric == 0)
+                    {
+                        spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                        spool.ResetFabric();
+                    }
+
+                    spool.IsProcessing = false;
+                });
+            }
+            else
+            {
+                if (spool.RemainingFabric == 0)
+                {
+                    spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                    spool.ResetFabric();
+                }
+
+                spool.IsProcessing = false;
             }
         }
 
@@ -82,19 +93,20 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         {
             if (spoolSlots == null || fabricFlowManager == null) return;
 
-            bool danger = !spoolSlots.HasFreeSlot() && !fabricFlowManager.IsAnimating && !HasAnyMatchingSpool();
+            bool danger = !spoolSlots.HasFreeSlot() &&
+                          !fabricFlowManager.IsAnimating &&
+                          !HasAnyMatchingSpool();
 
             if (danger)
             {
                 if (loseCheckTimer < 0f)
                 {
-   
                     loseCheckTimer = Time.time;
                 }
                 else if (Time.time - loseCheckTimer >= loseDelay)
                 {
                     LevelStateManager.Instance?.LoseLevel();
-                    loseCheckTimer = -1f; 
+                    loseCheckTimer = -1f;
                 }
             }
             else
