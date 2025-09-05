@@ -1,11 +1,12 @@
-﻿using System.Collections.Generic;
-using UnityEngine;
-using Com.Hapiga.CoffeeMoe.SpoolSlot;
-using Com.Hapiga.CoffeeMoe.Element;
+﻿using Com.Hapiga.CoffeeMoe.Common;
 using Com.Hapiga.CoffeeMoe.Data;
-using DG.Tweening;
-using Com.Hapiga.Scheherazade.Common.Singleton;
+using Com.Hapiga.CoffeeMoe.Element;
 using Com.Hapiga.CoffeeMoe.Manager;
+using Com.Hapiga.CoffeeMoe.SpoolSlot;
+using Com.Hapiga.Scheherazade.Common.Singleton;
+using DG.Tweening;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace Com.Hapiga.CoffeeMoe.Renderers
 {
@@ -32,8 +33,6 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         private HashSet<(int, int)> reservedBaseCells = new();
         public event System.Action<int, int> OnPipeBaseCleared;
 
-        #region Public API
-
         public IEnumerable<Spool> GetAllSpools()
         {
             foreach (Transform child in transform)
@@ -43,7 +42,6 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                     yield return spool;
             }
         }
-
 
         public void RenderObjects(GridConfig config)
         {
@@ -57,9 +55,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             {
                 occupancyManager = GameManager.Instance.gridOccupancyManager;
                 if (occupancyManager == null)
-                {
                     occupancyManager = gameObject.AddComponent<GridOccupancyManager>();
-                }
             }
             occupancyManager.Init(config);
 
@@ -121,54 +117,45 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             );
 
             Vector3 targetPos = new Vector3(c * currentConfig.cellSpacing, -r * currentConfig.cellSpacing, -0.5f) - centerOffset;
-            GameObject obj = Instantiate(prefab, transform);
-            obj.transform.localPosition = startPos ?? targetPos;
-            obj.name = $"SpawnedSpool_{prefabId}_{r}_{c}";
-
-            if (!obj.TryGetComponent<Spool>(out var spool)) return;
-
-            spool.SetGridPosition(r, c);
-            spools[(r, c)] = spool;
-            occupancyManager.SetOccupied(r, c, true);
-
-            var tracker = obj.AddComponent<GridSpoolTracker>();
-            tracker.Init(this, r, c);
-
-            if (startPos != null)
-                obj.transform.DOLocalMove(targetPos, 0.5f).SetEase(DG.Tweening.Ease.OutBack);
-
-            UpdateAllSpoolsState();
-
-            System.Action<Spool> movedHandler = null;
-            movedHandler = s =>
+            GameObject obj = PoolManager.Instance.Get(prefab, transform);
+            if (obj.TryGetComponent<Spool>(out var spool))
             {
-                if (s == spool)
-                {
-                    SpoolMoveToSlot.OnSpoolMoved -= movedHandler;
+                spool.ResetState();
+                obj.transform.localPosition = startPos ?? targetPos;
+                obj.name = $"SpawnedSpool_{prefabId}_{r}_{c}";
+                spool.SetGridPosition(r, c);
+                spools[(r, c)] = spool;
+                occupancyManager.SetOccupied(r, c, true);
 
-                    spools.Remove((r, c));
-                    occupancyManager.SetOccupied(r, c, false);
-                    onBaseEmpty?.Invoke();
-                }
-            };
-            SpoolMoveToSlot.OnSpoolMoved += movedHandler;
+                var tracker = obj.AddComponent<GridSpoolTracker>();
+                tracker.Init(this, r, c);
+
+                if (startPos != null)
+                    obj.transform.DOLocalMove(targetPos, 0.5f).SetEase(DG.Tweening.Ease.OutBack);
+
+                UpdateAllSpoolsState();
+
+                System.Action<Spool> movedHandler = null;
+                movedHandler = s =>
+                {
+                    if (s == spool)
+                    {
+                        SpoolMoveToSlot.OnSpoolMoved -= movedHandler;
+                        spools.Remove((r, c));
+                        occupancyManager.SetOccupied(r, c, false);
+                        onBaseEmpty?.Invoke();
+                    }
+                };
+                SpoolMoveToSlot.OnSpoolMoved += movedHandler;
+            }
         }
 
-        #endregion
-
-        #region Internal Helpers
-
         private Vector3 GetCenterOffset(GridConfig config) =>
-    new Vector3(
-        (config.cols - 1) * config.cellSpacing / 2f,
-        0,
-        0
-    );
-
+            new Vector3((config.cols - 1) * config.cellSpacing / 2f, 0, 0);
 
         private void ClearChildren()
         {
-            foreach (Transform child in transform) Destroy(child.gameObject);
+            foreach (Transform child in transform) PoolManager.Instance.Return(child.gameObject);
         }
 
         private void SpawnObject(GridConfig config, int r, int c, int objId, Vector3 centerOffset)
@@ -181,28 +168,23 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             GameObject prefab = prefabDatabase.GetPrefab(prefabId);
             if (prefab == null) return;
 
-            GameObject obj = Instantiate(prefab, transform);
-            obj.transform.localPosition = GetObjectPosition(r, c, config, centerOffset);
-            obj.name = $"Obj_{objId}_{r}_{c}";
-
-            if (!obj.TryGetComponent<Spool>(out var spool)) return;
-
-            spool.SetGridPosition(r, c);
-            spools[(r, c)] = spool;
-            ApplyStates(spool, obj, prefabId, states);
-
-            occupancyManager.SetOccupied(r, c, true);
+            GameObject obj = PoolManager.Instance.Get(prefab, transform);
+            if (obj.TryGetComponent<Spool>(out var spool))
+            {
+                spool.ResetState();
+                obj.transform.localPosition = GetObjectPosition(r, c, config, centerOffset);
+                obj.name = $"Obj_{objId}_{r}_{c}";
+                spool.SetGridPosition(r, c);
+                spools[(r, c)] = spool;
+                ApplyStates(spool, obj, prefabId, states);
+                occupancyManager.SetOccupied(r, c, true);
+            }
         }
 
         private Vector3 GetObjectPosition(int r, int c, GridConfig config, Vector3 centerOffset) =>
             new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
 
-        private bool IsPipe(int objId)
-        {
-            string idStr = objId.ToString();
-            return idStr.Length > 1 && idStr[0] == '9';
-        }
-
+        private bool IsPipe(int objId) => objId.ToString().Length > 1 && objId.ToString()[0] == '9';
 
         private void SpawnPipe(GridConfig config, int r, int c, int objId, Vector3 centerOffset)
         {
@@ -272,11 +254,9 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                         spool.InitAsHidden();
                         hasHidden = true;
                         break;
-
                     case SpoolState.Ice:
                         ApplyIceState(obj);
                         break;
-
                     case SpoolState.Pair:
                         if (i + 1 >= states.Count) break;
                         int dir = states[i + 1];
@@ -356,20 +336,9 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                     }
                 }
             }
-
-            foreach (var kv in spools)
-            {
-                var (r, c) = kv.Key;
-                if (kv.Value.TryGetComponent<PairMarker>(out _) && !paired.Contains((r, c)))
-                    Debug.LogError($"[GridObjectRenderer] Pair spool tại ({r},{c}) không tìm được cặp hợp lệ!");
-            }
         }
 
-        private bool IsOpposite(int d1, int d2)
-        {
-            return (d1 == 1 && d2 == 2) || (d1 == 2 && d2 == 1) ||
-                   (d1 == 3 && d2 == 4) || (d1 == 4 && d2 == 3);
-        }
+        private bool IsOpposite(int d1, int d2) => (d1 == 1 && d2 == 2) || (d1 == 2 && d2 == 1) || (d1 == 3 && d2 == 4) || (d1 == 4 && d2 == 3);
 
         private void SpawnPairObject(Spool a, Spool b, int r1, int c1, int r2, int c2, int dir)
         {
@@ -417,7 +386,5 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             else
                 spool.SetDownState();
         }
-
-        #endregion
     }
 }

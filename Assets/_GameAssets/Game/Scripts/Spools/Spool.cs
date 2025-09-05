@@ -132,6 +132,17 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             if (cutObject != null)
                 cutObject.SetActive(active);
         }
+        public void ResetState()
+        {
+            if (upObject != null) upObject.SetActive(false);
+            if (downObject != null) downObject.SetActive(false);
+            if (hiddenObject != null) hiddenObject.SetActive(false);
+            CanMove = false;
+            isIce = false;
+            slotHandler.ClearSlot();
+            fabricStorage.Reset();
+        }
+
 
         public void AddFabric(int amount) => fabricStorage.Add(amount);
         public void ResetFabric() => fabricStorage.Reset();

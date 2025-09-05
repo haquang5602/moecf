@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Com.Hapiga.CoffeeMoe.Common;
+using System;
 using UnityEngine;
 
 namespace Com.Hapiga.CoffeeMoe.Renderers
@@ -35,8 +36,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                         Vector3 pos = new Vector3(c * config.cellSpacing, -r * config.cellSpacing, 0);
                         pos -= centerOffset;
 
-                        GameObject cell = Instantiate(basePrefab, transform);
-                        // TODO: pool
+                        GameObject cell = PoolManager.Instance.Get(basePrefab, transform);
                         cell.transform.localPosition = pos;
                         cell.name = $"Base_{r}_{c}";
                     }
@@ -48,7 +48,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         {
             foreach (Transform child in transform)
             {
-                Destroy(child.gameObject);
+                PoolManager.Instance.Return(child.gameObject);
             }
         }
     }

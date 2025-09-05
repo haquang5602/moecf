@@ -1,4 +1,5 @@
-﻿using Com.Hapiga.CoffeeMoe.Manager;
+﻿using Com.Hapiga.CoffeeMoe.Common;
+using Com.Hapiga.CoffeeMoe.Manager;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -85,7 +86,8 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             if (spool != null)
             {
                 spool.ClearSlot();
-                Destroy(spool.gameObject);
+                PoolManager.Instance.Return(spool.gameObject);
+
             }
 
             slot.Clear();

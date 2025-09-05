@@ -1,4 +1,5 @@
-﻿using Com.Hapiga.CoffeeMoe.Fabric;
+﻿using Com.Hapiga.CoffeeMoe.Common;
+using Com.Hapiga.CoffeeMoe.Fabric;
 using UnityEngine;
 
 namespace Com.Hapiga.CoffeeMoe.Renderers
@@ -36,7 +37,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         {
             if (prefab == null) return;
             Vector3 pos = new Vector3(col * cellSpacing, row * cellSpacing, -1f) - offset;
-            GameObject fabric = Instantiate(prefab, transform);
+            GameObject fabric = PoolManager.Instance.Get(prefab, transform);
             fabric.transform.localPosition = pos;
             fabric.name = $"Fabric_{fabricId}_{row}_{col}";
             var roll = fabric.GetComponent<FabricRoll>();
@@ -66,7 +67,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         private void ClearFabric()
         {
             foreach (Transform child in transform)
-                Destroy(child.gameObject);
+                PoolManager.Instance.Return(child.gameObject);
         }
     }
 }

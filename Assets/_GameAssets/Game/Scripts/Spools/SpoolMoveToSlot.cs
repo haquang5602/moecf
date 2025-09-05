@@ -10,7 +10,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
     {
         [SerializeField] private float moveSpeed = 20f;
 
-        private ISlotManager slotManager;
         private Spool spool;
         private GridObjectRenderer grid;
         private bool isMoving = false;
@@ -26,7 +25,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         private void Awake()
         {
             spool = GetComponent<Spool>();
-            slotManager = GameManager.Instance.spoolSlots;
             grid = GridObjectRenderer.Instance;
         }
 
@@ -46,10 +44,11 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                     {
                         if (hit.collider.CompareTag("Ice")) return;
 
-                        var booster = GameManager.Instance.boosterController;
+                        var booster = GameManager.Instance?.boosterController;
+                        var slotManager = GameManager.Instance?.spoolSlots;
                         if (booster != null && booster.Booster3Active)
                         {
-                            return; 
+                            return;
                         }
                         if (booster != null && booster.Booster1Active)
                         {
@@ -62,7 +61,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
                                     if (spool.CanMove)
                                     {
-                                        SpoolMoveToSlot.ForceBoosterMove = true;
+                                        ForceBoosterMove = true;
                                         TryMoveToSlot();
                                         booster.Deactivate();
                                     }
@@ -82,6 +81,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void TryMoveToSlot()
         {
+            var slotManager = GameManager.Instance?.spoolSlots;
             if (slotManager == null) return;
 
             if (slotManager.TryGetFreeSlot(out Transform freeSlot))
@@ -117,7 +117,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 isMoving = false;
 
                 spool.SetOnSlot(targetSlot);
-                slotManager.AssignSlot(targetSlot, this);
+                GameManager.Instance?.spoolSlots.AssignSlot(targetSlot, this);
 
                 RaiseIndividualMoved(spool);
             }
@@ -125,6 +125,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void MoveToSlot(Transform slot)
         {
+            var slotManager = GameManager.Instance?.spoolSlots;
             if (slot == null || slotManager == null) return;
 
             if (slotManager.ReserveSlot(slot, this))
@@ -151,7 +152,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 return;
             }
             OnSpoolMoved?.Invoke(spool);
-            ForceBoosterMove = false; 
+            ForceBoosterMove = false;
         }
 
         public static void RaiseGroupMoved(Spool a, Spool b)
