@@ -12,4 +12,5 @@ public class UIManager : UIManagerSingleton<UIManager>
     public UILoseGame UILoseGame;
     public UIWingame UIWingame;
     public UINewElement UINewElement;
+    public UILifeCoin UILifeCoin;
 }
