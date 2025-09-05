@@ -173,6 +173,9 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             {
                 roll.IsMoving = false;
                 roll.SetRow(roll.Row - 1);
+                if (roll.Row == 0)
+                    roll.CheckAndReveal();
+
             }
         }
 
