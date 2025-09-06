@@ -46,7 +46,6 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                         // --- TOP ---
                         if (r == 0)
                         {
-                            // Hàng trên cùng: luôn coi như có base ở top
                             code |= 1 << 3;
                         }
                         else

@@ -69,6 +69,7 @@ MonoBehaviour:
   hiddenObject: {fileID: 5099070105639658999}
   tickObject: {fileID: 3909592820531134467}
   cutObject: {fileID: 2697091690909332518}
+  cupDatabase: {fileID: 11400000, guid: e60e1bd11311af841bfb07ce0cb7c149, type: 2}
   fabricStorage:
     maxFabric: 3
 --- !u!114 &-6727083534528053913
@@ -83,7 +84,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c68dd1f91e48db14fa531595ca4ce917, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 20
+  flyHeight: 2
+  moveDuration: 0.6
+  landDuration: 0.2
 --- !u!1001 &379721097512830201
 PrefabInstance:
   m_ObjectHideFlags: 0
