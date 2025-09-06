@@ -43,14 +43,52 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                     else
                     {
                         int code = 0;
-                        if (r > 0 && config.layout[(r - 1) * config.cols + c] != 0) code |= 1 << 3; // top
-                        if (c < config.cols - 1 && config.layout[r * config.cols + (c + 1)] != 0) code |= 1 << 2; // right
-                        if (r < config.rows - 1 && config.layout[(r + 1) * config.cols + c] != 0) code |= 1 << 1; // bottom
-                        if (c > 0 && config.layout[r * config.cols + (c - 1)] != 0) code |= 1 << 0; // left
+                        // --- TOP ---
+                        if (r == 0)
+                        {
+                            // Hàng trên cùng: luôn coi như có base ở top
+                            code |= 1 << 3;
+                        }
+                        else
+                        {
+                            int topIndex = (r - 1) * config.cols + c;
+                            if (topIndex >= 0 && topIndex < config.layout.Length && config.layout[topIndex] != 0)
+                            {
+                                code |= 1 << 3;
+                            }
+                        }
+
+
+                        // --- BOTTOM ---
+                        if (r < config.rows - 1)
+                        {
+                            int bottomIndex = (r + 1) * config.cols + c;
+                            if (bottomIndex >= 0 && bottomIndex < config.layout.Length && config.layout[bottomIndex] != 0)
+                                code |= 1 << 2;
+                        }
+
+                        // --- LEFT ---
+                        if (c > 0)
+                        {
+                            int leftIndex = r * config.cols + (c - 1);
+                            if (leftIndex >= 0 && leftIndex < config.layout.Length && config.layout[leftIndex] != 0)
+                                code |= 1 << 1;
+                        }
+
+                        // --- RIGHT ---
+                        if (c < config.cols - 1)
+                        {
+                            int rightIndex = r * config.cols + (c + 1);
+                            if (rightIndex >= 0 && rightIndex < config.layout.Length && config.layout[rightIndex] != 0)
+                                code |= 1 << 0;
+                        }
+
+
 
                         if (wallPrefabs != null && code >= 0 && code < wallPrefabs.Length && wallPrefabs[code] != null)
                         {
                             GameObject wall = PoolManager.Instance.Get(wallPrefabs[code], transform);
+                            pos.z = -0.01f;
                             wall.transform.localPosition = pos;
                             wall.name = $"Wall_{r}_{c}";
                         }

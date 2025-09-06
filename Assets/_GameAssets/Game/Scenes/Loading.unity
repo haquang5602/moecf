@@ -180,56 +180,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2ea52edc686b89146b24c664e540e3f7, type: 3}
---- !u!1 &421617106
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 421617107}
-  - component: {fileID: 421617108}
-  m_Layer: 0
-  m_Name: PoolManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &421617107
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 421617106}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &421617108
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 421617106}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4d19b6dbff54fb242bd9f79dfdf176b7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  objectPrefabDB: {fileID: 11400000, guid: 70851b3a4469eb144bcdf0baaeff0563, type: 2}
-  fabricDB: {fileID: 11400000, guid: 1d9ed7208dcad984b8f2047a528b7aad, type: 2}
-  basePrefab: {fileID: 6079552457738293987, guid: 94e063425fe8d2443b00afeb154a4c3d, type: 3}
-  preloadObject: 0
-  preloadFabric: 30
-  preloadBase: 80
 --- !u!1 &561994022
 GameObject:
   m_ObjectHideFlags: 0
@@ -891,4 +841,3 @@ SceneRoots:
   - {fileID: 953403296}
   - {fileID: 1508595896}
   - {fileID: 749504919}
-  - {fileID: 421617107}
