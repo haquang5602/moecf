@@ -184,7 +184,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             StartCoroutine(ExtractFirstRollRoutine(flowId, newFlowId, targetPos));
         }
 
-        private IEnumerator ExtractFirstRollRoutine(int flowId, int newFlowId, Vector3 targetPos)
+        private IEnumerator ExtractFirstRollRoutine(int flowId, int newFlowId, Vector3 targetLocalPos)
         {
             var flow = flows.Find(f => f.flowId == flowId);
             if (flow == null || flow.rolls.Count == 0) yield break;
@@ -198,11 +198,6 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                 if (flow.rolls[i] != null)
                     StartCoroutine(MoveDown(flow.rolls[i].transform));
 
-            Vector3 startPos = firstRoll.transform.position;
-            firstRoll.transform.position = startPos;
-
-            yield return firstRoll.transform.DOMove(targetPos, moveDuration).SetEase(Ease.OutQuad).WaitForCompletion();
-
             var newFlow = flows.Find(f => f.flowId == newFlowId);
             if (newFlow == null)
             {
@@ -210,12 +205,19 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                 flows.Add(newFlow);
             }
 
+            targetLocalPos.y = 0f; // y theo parent
+            yield return firstRoll.transform.DOLocalMove(targetLocalPos, moveDuration)
+                .SetEase(Ease.OutQuad)
+                .WaitForCompletion();
+
             newFlow.rolls.Add(firstRoll);
-            firstRoll.transform.position = targetPos;
             firstRoll.SetRow(0);
 
             if (flow.rolls.Count == 0)
                 flows.Remove(flow);
         }
+
+
+
     }
 }

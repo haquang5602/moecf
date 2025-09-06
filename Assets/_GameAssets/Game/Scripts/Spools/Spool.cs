@@ -91,16 +91,16 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             if (!IsOnSlot) return;
             if (!Input.GetMouseButtonDown(0)) return;
 
-            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-            if (Physics.Raycast(ray, out RaycastHit hit))
+            Vector2 worldPoint = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+
+            Collider2D slotCollider = CurrentSlot?.GetComponent<Collider2D>();
+            if (slotCollider != null && slotCollider.OverlapPoint(worldPoint))
             {
-                if (hit.collider != null && hit.collider.transform.IsChildOf(transform))
-                {
-                    var boosterCtrl = FindObjectOfType<BoosterController>();
-                    boosterCtrl?.HandleBooster3Click(this);
-                }
+                var boosterCtrl = FindObjectOfType<BoosterController>();
+                boosterCtrl?.HandleBooster3Click(this);
             }
         }
+
 
         public void SetGridPosition(int row, int col)
         {
@@ -134,6 +134,8 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             if (upObject != null) upObject.SetActive(false);
             if (downObject != null) downObject.SetActive(false);
             if (hiddenObject != null) hiddenObject.SetActive(false);
+            if(tickObject != null) tickObject.SetActive(false);
+            if(cutObject != null) cutObject.SetActive(false);
             CanMove = false;
             isIce = false;
             slotHandler.ClearSlot();

@@ -140,7 +140,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         {
             flowManager.ExtractFirstRollToNewFlowAnimated(
                 target.flow.flowId, -2,
-                new Vector3(targetX, target.roll.InitialPosition.y, target.roll.InitialPosition.z)
+                new Vector3(targetX, 0, target.roll.InitialPosition.z)
             );
         }
 
@@ -148,7 +148,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         {
             flowManager.ExtractFirstRollToNewFlowAnimated(
                 target.flow.flowId, -1,
-                new Vector3(targetX, target.roll.InitialPosition.y, target.roll.InitialPosition.z)
+                new Vector3(targetX, 0, target.roll.InitialPosition.z)
             );
         }
         #endregion
