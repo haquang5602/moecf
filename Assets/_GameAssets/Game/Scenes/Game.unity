@@ -1246,6 +1246,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1216913791124654531, guid: c1ac1dd0ae5bb7445bcc691a233744e2, type: 3}
+      propertyPath: m_SortingOrder
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 2548263393046318644, guid: c1ac1dd0ae5bb7445bcc691a233744e2, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -110.8999
@@ -1441,6 +1445,14 @@ PrefabInstance:
     - target: {fileID: 7637244092738894107, guid: c1ac1dd0ae5bb7445bcc691a233744e2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8683126853647211333, guid: c1ac1dd0ae5bb7445bcc691a233744e2, type: 3}
+      propertyPath: useBackground
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8875909825900581057, guid: c1ac1dd0ae5bb7445bcc691a233744e2, type: 3}
+      propertyPath: m_SortingOrder
+      value: 5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

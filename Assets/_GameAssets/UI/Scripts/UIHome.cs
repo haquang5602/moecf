@@ -54,7 +54,7 @@ public class UIHome : Hapiga.UI.BaseUI
     {
         CloseUI();
         UIManager.Instance.UIIngame.Show();
-        LevelStateManager.Instance.StartLevel(1);
+        LevelStateManager.Instance.StartLevel(30);
     }
 
     private void CloseUI()
