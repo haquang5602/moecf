@@ -1,4 +1,5 @@
-﻿using Com.Hapiga.CoffeeMoe.Fabric;
+﻿using Com.Hapiga.CoffeeMoe.Common;
+using Com.Hapiga.CoffeeMoe.Fabric;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using UnityEngine;
 
@@ -59,12 +60,26 @@ namespace Com.Hapiga.CoffeeMoe.Manager
             spool.IsProcessing = true;
 
             FabricRoll firstRoll = flow.rolls[0];
-            if (firstRoll == null || firstRoll.IsRemoving) { spool.IsProcessing = false; return; }
-
+            if (firstRoll == null || firstRoll.IsRemoving)
+            {
+                spool.IsProcessing = false;
+                return;
+            }
             spool.AddFabricUnits(1);
             firstRoll.RemoveUnits(1);
 
-            spool.ConsumeOneCup(firstRoll.transform.position);
+            if (spool.RemainingFabric <= 0)
+            {
+                var currentSlot = spool.CurrentSlot;
+                spool.ClearSlot();
+                PoolManager.Instance.Return(spool.gameObject);
+
+                if (currentSlot != null)
+                {
+                    var slots = FindObjectOfType<SpoolSlots>();
+                    slots?.RemoveSpoolFromSlot(currentSlot);
+                }
+            }
 
             if (firstRoll.IsEmpty)
             {
@@ -78,6 +93,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
                 spool.IsProcessing = false;
             }
         }
+
 
 
         private void HandleLoseCheck()

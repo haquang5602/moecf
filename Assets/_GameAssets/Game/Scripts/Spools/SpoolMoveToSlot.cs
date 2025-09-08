@@ -131,7 +131,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
                 spool.SetOnSlot(targetSlot);
                 GameManager.Instance?.spoolSlots.AssignSlot(targetSlot, this);
-                spool.SpawnCups(targetSlot);
+                //spool.SpawnCups(targetSlot);
             });
         }
 
