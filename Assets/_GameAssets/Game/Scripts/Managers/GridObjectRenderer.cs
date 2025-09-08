@@ -103,7 +103,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         public Spool GetSpoolAt(int row, int col) => spools.TryGetValue((row, col), out var s) ? s : null;
 
-        public void SpawnSpoolAt(int r, int c, int prefabId, Vector3? startPos = null, System.Action onBaseEmpty = null)
+        public void SpawnSpoolAt(int r, int c, int prefabId, Vector3? startPos = null)
         {
             if (currentConfig == null) return;
 
@@ -113,6 +113,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             Vector3 centerOffset = GetCenterOffset(currentConfig);
             Vector3 targetPos = GetObjectPosition(r, c, currentConfig, centerOffset);
             GameObject obj = PoolManager.Instance.Get(prefab, transform);
+
             if (obj.TryGetComponent<Spool>(out var spool))
             {
                 spool.ResetState();
@@ -129,21 +130,9 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                     obj.transform.DOLocalMove(targetPos, 0.5f).SetEase(DG.Tweening.Ease.OutBack);
 
                 UpdateAllSpoolsState();
-
-                System.Action<Spool> movedHandler = null;
-                movedHandler = s =>
-                {
-                    if (s == spool)
-                    {
-                        SpoolMoveToSlot.OnSpoolMoved -= movedHandler;
-                        spools.Remove((r, c));
-                        occupancyManager.SetOccupied(r, c, false);
-                        onBaseEmpty?.Invoke();
-                    }
-                };
-                SpoolMoveToSlot.OnSpoolMoved += movedHandler;
             }
         }
+
 
         public Vector3 GetCenterOffset(GridConfig config) =>
             new Vector3((config.cols - 1) * config.cellSpacing / 2f, 0, 0);

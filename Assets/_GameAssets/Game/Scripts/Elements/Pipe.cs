@@ -1,4 +1,5 @@
 ﻿using Com.Hapiga.CoffeeMoe.Renderers;
+using DG.Tweening;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -79,23 +80,23 @@ namespace Com.Hapiga.CoffeeMoe.Element
             int id = spawnQueue.Dequeue();
             bool wasLastQueued = spawnQueue.Count == 0;
             isSpoolOnBase = true;
-
-            gridRenderer.SpawnSpoolAt(br, bc, id, transform.localPosition, () =>
+            DOVirtual.DelayedCall(0.3f, () =>
             {
-                isSpoolOnBase = false;
+                gridRenderer.SpawnSpoolAt(br, bc, id, transform.localPosition);
                 spawnedCount++;
-                TrySpawnNext();
+                isSpoolOnBase = false;
+
+                if (wasLastQueued)
+                {
+                    gridRenderer.UnmarkBaseReserved(br, bc);
+                    OnLastSpoolPlaced?.Invoke();
+                }
 
                 if (spawnedCount >= totalQueueCount)
                     OnPipeQueueComplete?.Invoke();
             });
-
-            if (wasLastQueued)
-            {
-                gridRenderer.UnmarkBaseReserved(br, bc);
-                OnLastSpoolPlaced?.Invoke();
-            }
         }
+
 
         public bool IsBaseCell(int r, int c)
         {
