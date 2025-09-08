@@ -13,7 +13,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         public GridFabricRenderer gridFabricRenderer;
         public SpoolSlots spoolSlots;
         public BoosterController boosterController;
-
+        public UserData userData;
         private void Start()
         {
             Initialize();
@@ -21,6 +21,10 @@ namespace Com.Hapiga.CoffeeMoe.Manager
             //LevelManager.Instance.Initialize();
 
             //UILoadingScreen.StartUILoading();
+        }
+        private void LoadData()
+        {
+            userData = UserData.LoadData();
         }
         protected override void OnDestroy()
         {
