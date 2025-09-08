@@ -1,7 +1,7 @@
-using System;
+//using System;
 
-[Serializable]
-public class SaveData
-{
+//[Serializable]
+//public class SaveData
+//{
     
-}
+//}

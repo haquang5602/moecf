@@ -230,6 +230,16 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                     }
                 });
         }
+        public void PlayBounceAnimation(System.Action onComplete = null)
+        {
+            Vector3 original = transform.localScale;
+            Sequence seq = DOTween.Sequence();
+            seq.Append(transform.DOScale(original * 0.7f, 0.05f).SetEase(Ease.OutQuad));
+            seq.Append(transform.DOScale(original * 1.2f, 0.05f).SetEase(Ease.InOutQuad));
+            seq.Append(transform.DOScale(original, 0.05f).SetEase(Ease.OutQuad));
+            seq.OnComplete(() => onComplete?.Invoke());
+        }
+
     }
 
     public interface ISpool

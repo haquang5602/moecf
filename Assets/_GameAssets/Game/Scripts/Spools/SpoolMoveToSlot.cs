@@ -101,22 +101,12 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                     targetSlot = freeSlot;
                     isMoving = true;
 
-                    AnimateBounce(AnimateToSlot);
+                    RaiseIndividualMoved(spool);
+
+                    spool.PlayBounceAnimation(AnimateToSlot);
                 }
             }
         }
-
-        private void AnimateBounce(System.Action onComplete)
-        {
-            Vector3 original = transform.localScale;
-            Sequence seq = DOTween.Sequence();
-            seq.Append(transform.DOScale(original * 0.7f, 0.1f).SetEase(Ease.OutQuad));
-            seq.Append(transform.DOScale(original * 1.2f, 0.1f).SetEase(Ease.InOutQuad));
-            seq.Append(transform.DOScale(original, 0.05f).SetEase(Ease.OutQuad));
-            seq.OnComplete(() => onComplete?.Invoke());
-        }
-
-
 
         private void AnimateToSlot()
         {
@@ -130,7 +120,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
             Sequence seq = DOTween.Sequence();
             seq.Append(transform.DOPath(path, moveDuration, PathType.CatmullRom).SetEase(Ease.InOutSine));
-            seq.Join(transform.DORotate(Vector3.up * 360f, moveDuration, RotateMode.WorldAxisAdd).SetEase(Ease.Linear));
             seq.Append(transform.DORotateQuaternion(initialRotation, landDuration).SetEase(Ease.OutQuad));
             seq.Join(transform.DOMove(endPos, landDuration).SetEase(Ease.OutQuad));
 
@@ -143,7 +132,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 spool.SetOnSlot(targetSlot);
                 GameManager.Instance?.spoolSlots.AssignSlot(targetSlot, this);
                 spool.SpawnCups(targetSlot);
-                RaiseIndividualMoved(spool);
             });
         }
 
@@ -157,8 +145,25 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 grid?.NotifyCellEmpty(spool.Row, spool.Col);
                 targetSlot = slot;
                 isMoving = true;
+
+                RaiseIndividualMoved(spool);
+
                 AnimateToSlot();
             }
+        }
+
+        public static void BeginPairMove(SpoolMoveToSlot a, Transform slotA, SpoolMoveToSlot b, Transform slotB)
+        {
+            if (a == null || b == null) return;
+
+            a.targetSlot = slotA;
+            b.targetSlot = slotB;
+            a.isMoving = b.isMoving = true;
+
+            RaiseGroupMoved(a.spool, b.spool);
+
+            a.spool.PlayBounceAnimation(a.AnimateToSlot);
+            b.spool.PlayBounceAnimation(b.AnimateToSlot);
         }
 
         public static void SuppressNextIndividualEvents(params Spool[] spools)

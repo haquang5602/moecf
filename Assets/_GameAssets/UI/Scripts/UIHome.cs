@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using Helper;
+using Com.Hapiga.CoffeeMoe.Manager;
 
 public class UIHome : Hapiga.UI.BaseUI
 {
@@ -51,7 +52,9 @@ public class UIHome : Hapiga.UI.BaseUI
     }
     private void PlayGame()
     {
-        //TODO: PlayGame
+        CloseUI();
+        UIManager.Instance.UIIngame.Show();
+        LevelStateManager.Instance.StartLevel(61);
     }
 
     private void CloseUI()
