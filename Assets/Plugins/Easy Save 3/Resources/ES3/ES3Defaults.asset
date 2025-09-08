@@ -35,8 +35,17 @@ MonoBehaviour:
     referenceMode: 2
     serializationDepthLimit: 64
     assemblyNames:
-    - Assembly-CSharp-firstpass
+    - AdjustSdk.Scripts
     - Assembly-CSharp
+    - Assembly-CSharp-firstpass
+    - Google.Play.Common
+    - Google.Play.Core
+    - Google.Play.Review
+    - Linework
+    - MaxSdk.Scripts
+    - Purchasing.Common
+    - StompyRobot.SRDebugger
+    - StompyRobot.SRF
     showAdvancedSettings: 0
   addMgrToSceneAutomatically: 0
   autoUpdateReferences: 1
