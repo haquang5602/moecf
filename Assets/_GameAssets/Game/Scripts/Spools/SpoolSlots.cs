@@ -85,13 +85,14 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
             if (spool != null)
             {
+                spool.ClearCups();  
                 spool.ClearSlot();
                 PoolManager.Instance.Return(spool.gameObject);
-
             }
 
             slot.Clear();
         }
+
         public bool HasFreeSlot()
         {
             return slots.Exists(s => !s.IsOccupied);

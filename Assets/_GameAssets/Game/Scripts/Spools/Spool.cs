@@ -1,5 +1,8 @@
-﻿using Com.Hapiga.CoffeeMoe.Fabric;
+﻿using Com.Hapiga.CoffeeMoe.Common;
+using Com.Hapiga.CoffeeMoe.Fabric;
 using Com.Hapiga.CoffeeMoe.Manager;
+using DG.Tweening;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Com.Hapiga.CoffeeMoe.SpoolSlot
@@ -13,16 +16,23 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         [SerializeField] private GameObject upObject;
         [SerializeField] private GameObject downObject;
         [SerializeField] private GameObject hiddenObject;
+
         [Header("IconBooster")]
         [SerializeField] private GameObject tickObject;
         [SerializeField] private GameObject cutObject;
+
+        [Header("Cup System")]
+        [SerializeField] private CupDatabase cupDatabase;
+        private readonly List<GameObject> spawnedCups = new List<GameObject>();
 
         public event System.Action<bool> OnCanMoveChanged;
 
         [SerializeField] private FabricStorage fabricStorage = new FabricStorage();
         [SerializeField] private SlotHandler slotHandler = new SlotHandler();
+
         private bool isIce = false;
         private bool isBeingDestroyed = false;
+
         public bool IsIce => isIce;
         public int Row { get; private set; }
         public int Col { get; private set; }
@@ -73,31 +83,24 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             OnCanMoveChanged?.Invoke(CanMove);
         }
 
-        public void SetUpState()
-        {
-            SetStateObjects(true, false, false);
-        }
-
-        public void SetDownState()
-        {
-            SetStateObjects(false, true, false);
-        }
+        public void SetUpState() => SetStateObjects(true, false, false);
+        public void SetDownState() => SetStateObjects(false, true, false);
 
         private void Update()
         {
             if (!IsOnSlot) return;
             if (!Input.GetMouseButtonDown(0)) return;
 
-            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-            if (Physics.Raycast(ray, out RaycastHit hit))
+            Vector2 worldPoint = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+
+            Collider2D slotCollider = CurrentSlot?.GetComponent<Collider2D>();
+            if (slotCollider != null && slotCollider.OverlapPoint(worldPoint))
             {
-                if (hit.collider != null && hit.collider.transform.IsChildOf(transform))
-                {
-                    var boosterCtrl = FindObjectOfType<BoosterController>();
-                    boosterCtrl?.HandleBooster3Click(this);
-                }
+                var boosterCtrl = FindObjectOfType<BoosterController>();
+                boosterCtrl?.HandleBooster3Click(this);
             }
         }
+
 
         public void SetGridPosition(int row, int col)
         {
@@ -105,15 +108,8 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             Col = col;
         }
 
-        public void SetIceState(bool active)
-        {
-            isIce = active;
-        }
-
-        public void SetOnSlot(Transform slot)
-        {
-            slotHandler.AttachToSlot(slot);
-        }
+        public void SetIceState(bool active) => isIce = active;
+        public void SetOnSlot(Transform slot) => slotHandler.AttachToSlot(slot);
 
         public void ClearSlot()
         {
@@ -132,17 +128,19 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             if (cutObject != null)
                 cutObject.SetActive(active);
         }
+
         public void ResetState()
         {
             if (upObject != null) upObject.SetActive(false);
             if (downObject != null) downObject.SetActive(false);
             if (hiddenObject != null) hiddenObject.SetActive(false);
+            if(tickObject != null) tickObject.SetActive(false);
+            if(cutObject != null) cutObject.SetActive(false);
             CanMove = false;
             isIce = false;
             slotHandler.ClearSlot();
             fabricStorage.Reset();
         }
-
 
         public void AddFabric(int amount) => fabricStorage.Add(amount);
         public void ResetFabric() => fabricStorage.Reset();
@@ -157,6 +155,80 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 return true;
             }
             return false;
+        }
+
+        public void SpawnCups(Transform slot, float offset = 0.7f)
+        {
+            ClearCups();
+
+            if (cupDatabase == null)
+            {
+                Debug.LogWarning("CupDatabase chưa gán cho Spool!");
+                return;
+            }
+
+            GameObject cupPrefab = cupDatabase.GetCupPrefab(spoolID);
+            if (cupPrefab == null)
+            {
+                Debug.LogWarning($"Không tìm thấy Cup prefab cho SpoolID {spoolID}");
+                return;
+            }
+
+            float[] offsets = { offset, 0f, -offset };
+
+            for (int i = 0; i < offsets.Length; i++)
+            {
+                Vector3 pos = slot.position + Vector3.up * offsets[i];
+
+                GameObject cup = PoolManager.Instance.Get(cupPrefab);
+                cup.transform.SetPositionAndRotation(pos, cupPrefab.transform.rotation);
+
+                spawnedCups.Add(cup);
+            }
+
+            if (upObject != null) upObject.SetActive(false);
+            if (downObject != null) downObject.SetActive(false);
+            if (hiddenObject != null) hiddenObject.SetActive(false);
+        }
+
+        public void ClearCups()
+        {
+            foreach (var cup in spawnedCups)
+            {
+                if (cup != null)
+                    PoolManager.Instance.Return(cup);
+            }
+            spawnedCups.Clear();
+        }
+
+        public void ConsumeOneCup(Vector3 targetPos, float duration = 0.5f)
+        {
+            if (spawnedCups.Count == 0) return;
+
+            GameObject cup = spawnedCups[0];
+            spawnedCups.RemoveAt(0);
+
+            if (cup == null) return;
+
+            cup.transform.DOMove(targetPos, duration)
+                .SetEase(Ease.OutQuad)
+                .OnComplete(() =>
+                {
+                    PoolManager.Instance.Return(cup);
+
+                    if (spawnedCups.Count == 0)
+                    {
+                        var currentSlot = CurrentSlot;
+                        ClearCups();
+                        ClearSlot();
+                        PoolManager.Instance.Return(gameObject);
+                        if (currentSlot != null)
+                        {
+                            var slots = FindObjectOfType<SpoolSlots>();
+                            slots?.RemoveSpoolFromSlot(currentSlot);
+                        }
+                    }
+                });
         }
     }
 

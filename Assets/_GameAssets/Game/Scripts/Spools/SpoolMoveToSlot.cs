@@ -2,18 +2,23 @@
 using Com.Hapiga.CoffeeMoe.Renderers;
 using UnityEngine;
 using System.Collections.Generic;
+using DG.Tweening;
 
 namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 {
     [RequireComponent(typeof(Spool))]
     public class SpoolMoveToSlot : MonoBehaviour
     {
-        [SerializeField] private float moveSpeed = 20f;
+        [SerializeField] private float flyHeight = 2f;
+        [SerializeField] private float moveDuration = 0.6f;
+        [SerializeField] private float landDuration = 0.2f;
 
         private Spool spool;
         private GridObjectRenderer grid;
         private bool isMoving = false;
         private Transform targetSlot;
+        private Quaternion initialRotation;
+
         public bool IsAnimating => isMoving;
 
         public static event System.Action<Spool> OnSpoolMoved;
@@ -30,11 +35,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void Update()
         {
-            if (isMoving && targetSlot != null)
-            {
-                MoveToTarget();
-            }
-
             if (Input.GetMouseButtonDown(0) && !isMoving && !spool.IsOnSlot)
             {
                 Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -46,10 +46,8 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
                         var booster = GameManager.Instance?.boosterController;
                         var slotManager = GameManager.Instance?.spoolSlots;
-                        if (booster != null && booster.Booster3Active)
-                        {
-                            return;
-                        }
+                        if (booster != null && booster.Booster3Active) return;
+
                         if (booster != null && booster.Booster1Active)
                         {
                             if (spool.IsDown || spool.IsHidden)
@@ -102,25 +100,51 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
                     targetSlot = freeSlot;
                     isMoving = true;
+
+                    AnimateBounce(AnimateToSlot);
                 }
             }
         }
 
-        private void MoveToTarget()
+        private void AnimateBounce(System.Action onComplete)
         {
-            Vector3 targetPos = new Vector3(targetSlot.position.x, targetSlot.position.y, transform.position.z);
-            transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
+            Vector3 original = transform.localScale;
+            Sequence seq = DOTween.Sequence();
+            seq.Append(transform.DOScale(original * 0.7f, 0.1f).SetEase(Ease.OutQuad));
+            seq.Append(transform.DOScale(original * 1.2f, 0.1f).SetEase(Ease.InOutQuad));
+            seq.Append(transform.DOScale(original, 0.05f).SetEase(Ease.OutQuad));
+            seq.OnComplete(() => onComplete?.Invoke());
+        }
 
-            if (Vector3.Distance(transform.position, targetPos) < 0.01f)
+
+
+        private void AnimateToSlot()
+        {
+            if (targetSlot == null) return;
+            initialRotation = transform.rotation;
+
+            Vector3 startPos = transform.position;
+            Vector3 endPos = new Vector3(targetSlot.position.x, targetSlot.position.y, transform.position.z);
+            Vector3 controlPos = (startPos + endPos) * 0.5f + Vector3.up * flyHeight;
+            Vector3[] path = new Vector3[] { startPos, controlPos, endPos };
+
+            Sequence seq = DOTween.Sequence();
+            seq.Append(transform.DOPath(path, moveDuration, PathType.CatmullRom).SetEase(Ease.InOutSine));
+            seq.Join(transform.DORotate(Vector3.up * 360f, moveDuration, RotateMode.WorldAxisAdd).SetEase(Ease.Linear));
+            seq.Append(transform.DORotateQuaternion(initialRotation, landDuration).SetEase(Ease.OutQuad));
+            seq.Join(transform.DOMove(endPos, landDuration).SetEase(Ease.OutQuad));
+
+            seq.OnComplete(() =>
             {
-                transform.position = targetPos;
+                transform.position = endPos;
+                transform.rotation = initialRotation;
                 isMoving = false;
 
                 spool.SetOnSlot(targetSlot);
                 GameManager.Instance?.spoolSlots.AssignSlot(targetSlot, this);
-
+                spool.SpawnCups(targetSlot);
                 RaiseIndividualMoved(spool);
-            }
+            });
         }
 
         public void MoveToSlot(Transform slot)
@@ -133,6 +157,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 grid?.NotifyCellEmpty(spool.Row, spool.Col);
                 targetSlot = slot;
                 isMoving = true;
+                AnimateToSlot();
             }
         }
 
