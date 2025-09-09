@@ -85,8 +85,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   flyHeight: 2
-  moveDuration: 0.6
-  landDuration: 0.2
+  moveDuration: 0.3
+  landDuration: 0.1
 --- !u!1001 &379721097512830201
 PrefabInstance:
   m_ObjectHideFlags: 0

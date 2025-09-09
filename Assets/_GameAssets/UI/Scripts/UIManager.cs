@@ -1,3 +1,4 @@
+using Com.Hapiga.CoffeeMoe.Manager;
 using Hapiga.UI;
 
 public class UIManager : UIManagerSingleton<UIManager>
@@ -13,4 +14,40 @@ public class UIManager : UIManagerSingleton<UIManager>
     public UIWingame UIWingame;
     public UINewElement UINewElement;
     public UILifeCoin UILifeCoin;
+
+
+
+
+
+    private void Start()
+    {
+        if (LevelStateManager.Instance != null)
+        {
+            LevelStateManager.Instance.OnLevelWon += ShowWinUI;
+            LevelStateManager.Instance.OnLevelLost += ShowLoseUI;
+        }
+    }
+
+
+    private void OnDisable()
+    {
+        if (LevelStateManager.Instance != null)
+        {
+            LevelStateManager.Instance.OnLevelWon -= ShowWinUI;
+            LevelStateManager.Instance.OnLevelLost -= ShowLoseUI;
+        }
+    }
+
+
+    private void ShowWinUI()
+    {
+        UIWingame.ShowUI();
+    }
+
+        private void ShowLoseUI()
+    {
+        UILoseGame.OpenUI();
+    }
+
 }
+

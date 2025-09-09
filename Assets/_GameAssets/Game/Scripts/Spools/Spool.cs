@@ -21,8 +21,8 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         [SerializeField] private GameObject tickObject;
         [SerializeField] private GameObject cutObject;
 
-        [Header("Cup System")]
-        [SerializeField] private CupDatabase cupDatabase;
+        //[Header("Cup System")]
+        //[SerializeField] private CupDatabase cupDatabase;
         private readonly List<GameObject> spawnedCups = new List<GameObject>();
 
         public event System.Action<bool> OnCanMoveChanged;
@@ -157,39 +157,39 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             return false;
         }
 
-        public void SpawnCups(Transform slot, float offset = 0.7f)
-        {
-            ClearCups();
+        //public void SpawnCups(Transform slot, float offset = 0.7f)
+        //{
+        //    ClearCups();
 
-            if (cupDatabase == null)
-            {
-                Debug.LogWarning("CupDatabase chưa gán cho Spool!");
-                return;
-            }
+        //    if (cupDatabase == null)
+        //    {
+        //        Debug.LogWarning("CupDatabase chưa gán cho Spool!");
+        //        return;
+        //    }
 
-            GameObject cupPrefab = cupDatabase.GetCupPrefab(spoolID);
-            if (cupPrefab == null)
-            {
-                Debug.LogWarning($"Không tìm thấy Cup prefab cho SpoolID {spoolID}");
-                return;
-            }
+        //    GameObject cupPrefab = cupDatabase.GetCupPrefab(spoolID);
+        //    if (cupPrefab == null)
+        //    {
+        //        Debug.LogWarning($"Không tìm thấy Cup prefab cho SpoolID {spoolID}");
+        //        return;
+        //    }
 
-            float[] offsets = { offset, 0f, -offset };
+        //    float[] offsets = { offset, 0f, -offset };
 
-            for (int i = 0; i < offsets.Length; i++)
-            {
-                Vector3 pos = slot.position + Vector3.up * offsets[i];
+        //    for (int i = 0; i < offsets.Length; i++)
+        //    {
+        //        Vector3 pos = slot.position + Vector3.up * offsets[i];
 
-                GameObject cup = PoolManager.Instance.Get(cupPrefab);
-                cup.transform.SetPositionAndRotation(pos, cupPrefab.transform.rotation);
+        //        GameObject cup = PoolManager.Instance.Get(cupPrefab);
+        //        cup.transform.SetPositionAndRotation(pos, cupPrefab.transform.rotation);
 
-                spawnedCups.Add(cup);
-            }
+        //        spawnedCups.Add(cup);
+        //    }
 
-            if (upObject != null) upObject.SetActive(false);
-            if (downObject != null) downObject.SetActive(false);
-            if (hiddenObject != null) hiddenObject.SetActive(false);
-        }
+        //    if (upObject != null) upObject.SetActive(false);
+        //    if (downObject != null) downObject.SetActive(false);
+        //    if (hiddenObject != null) hiddenObject.SetActive(false);
+        //}
 
         public void ClearCups()
         {
@@ -230,6 +230,16 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                     }
                 });
         }
+        public void PlayBounceAnimation(System.Action onComplete = null)
+        {
+            Vector3 original = transform.localScale;
+            Sequence seq = DOTween.Sequence();
+            seq.Append(transform.DOScale(original * 0.7f, 0.05f).SetEase(Ease.OutQuad));
+            seq.Append(transform.DOScale(original * 1.2f, 0.05f).SetEase(Ease.InOutQuad));
+            seq.Append(transform.DOScale(original, 0.05f).SetEase(Ease.OutQuad));
+            seq.OnComplete(() => onComplete?.Invoke());
+        }
+
     }
 
     public interface ISpool
