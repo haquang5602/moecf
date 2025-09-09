@@ -152,19 +152,19 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             }
         }
 
-        public static void BeginPairMove(SpoolMoveToSlot a, Transform slotA, SpoolMoveToSlot b, Transform slotB)
-        {
-            if (a == null || b == null) return;
+        //public static void BeginPairMove(SpoolMoveToSlot a, Transform slotA, SpoolMoveToSlot b, Transform slotB)
+        //{
+        //    if (a == null || b == null) return;
 
-            a.targetSlot = slotA;
-            b.targetSlot = slotB;
-            a.isMoving = b.isMoving = true;
+        //    a.targetSlot = slotA;
+        //    b.targetSlot = slotB;
+        //    a.isMoving = b.isMoving = true;
 
-            RaiseGroupMoved(a.spool, b.spool);
+        //    RaiseGroupMoved(a.spool, b.spool);
 
-            a.spool.PlayBounceAnimation(a.AnimateToSlot);
-            b.spool.PlayBounceAnimation(b.AnimateToSlot);
-        }
+        //    a.spool.PlayBounceAnimation(a.AnimateToSlot);
+        //    b.spool.PlayBounceAnimation(b.AnimateToSlot);
+        //}
 
         public static void SuppressNextIndividualEvents(params Spool[] spools)
         {

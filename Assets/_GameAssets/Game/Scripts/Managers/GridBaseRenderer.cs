@@ -1,5 +1,5 @@
 ﻿using Com.Hapiga.CoffeeMoe.Common;
-using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Com.Hapiga.CoffeeMoe.Renderers
@@ -17,7 +17,13 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             config = gridConfig;
             if (config == null || config.layout == null)
             {
-                Debug.LogError("Shared Grid không có dữ liệu!");
+                Debug.LogError("GridConfig không có dữ liệu!");
+                return;
+            }
+
+            if (config.layout.Length != config.rows * config.cols)
+            {
+                Debug.LogError("Layout không khớp rows*cols!");
                 return;
             }
 
@@ -43,7 +49,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                     else
                     {
                         int code = 0;
-                        // --- TOP ---
+
                         if (r == 0)
                         {
                             code |= 1 << 3;
@@ -51,38 +57,30 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                         else
                         {
                             int topIndex = (r - 1) * config.cols + c;
-                            if (topIndex >= 0 && topIndex < config.layout.Length && config.layout[topIndex] != 0)
-                            {
+                            if (config.layout[topIndex] != 0)
                                 code |= 1 << 3;
-                            }
                         }
 
-
-                        // --- BOTTOM ---
                         if (r < config.rows - 1)
                         {
                             int bottomIndex = (r + 1) * config.cols + c;
-                            if (bottomIndex >= 0 && bottomIndex < config.layout.Length && config.layout[bottomIndex] != 0)
+                            if (config.layout[bottomIndex] != 0)
                                 code |= 1 << 2;
                         }
 
-                        // --- LEFT ---
                         if (c > 0)
                         {
                             int leftIndex = r * config.cols + (c - 1);
-                            if (leftIndex >= 0 && leftIndex < config.layout.Length && config.layout[leftIndex] != 0)
+                            if (config.layout[leftIndex] != 0)
                                 code |= 1 << 1;
                         }
 
-                        // --- RIGHT ---
                         if (c < config.cols - 1)
                         {
                             int rightIndex = r * config.cols + (c + 1);
-                            if (rightIndex >= 0 && rightIndex < config.layout.Length && config.layout[rightIndex] != 0)
+                            if (config.layout[rightIndex] != 0)
                                 code |= 1 << 0;
                         }
-
-
 
                         if (wallPrefabs != null && code >= 0 && code < wallPrefabs.Length && wallPrefabs[code] != null)
                         {
@@ -98,9 +96,15 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private void ClearBase()
         {
+            List<GameObject> children = new List<GameObject>();
             foreach (Transform child in transform)
             {
-                PoolManager.Instance.Return(child.gameObject);
+                children.Add(child.gameObject);
+            }
+
+            foreach (var obj in children)
+            {
+                PoolManager.Instance.Return(obj);
             }
         }
     }

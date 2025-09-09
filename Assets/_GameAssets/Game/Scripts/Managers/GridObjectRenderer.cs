@@ -33,6 +33,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         private HashSet<(int, int)> reservedBaseCells = new();
         public event System.Action<int, int> OnPipeBaseCleared;
 
+        #region Public Accessors
         public IEnumerable<Spool> GetAllSpools()
         {
             foreach (Transform child in transform)
@@ -43,14 +44,38 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
         }
 
+        public Spool GetSpoolAt(int row, int col) => spools.TryGetValue((row, col), out var s) ? s : null;
+
+        public void MarkCellBlocked(int r, int c) => blockedCells.Add((r, c));
+        public bool IsCellBlocked(int r, int c) => blockedCells.Contains((r, c));
+
+        public void MarkBaseReserved(int r, int c) => reservedBaseCells.Add((r, c));
+        public void UnmarkBaseReserved(int r, int c) => reservedBaseCells.Remove((r, c));
+        public bool IsBaseReserved(int r, int c) => reservedBaseCells.Contains((r, c));
+        #endregion
+
+        #region Rendering
         public void RenderObjects(GridConfig config)
         {
-            currentConfig = config;
+            ClearChildren();
             spools.Clear();
             pipes.Clear();
+            blockedCells.Clear();
+            reservedBaseCells.Clear();
             isRendering = true;
-            ClearChildren();
 
+            if (config == null || config.layout == null)
+            {
+                isRendering = false;
+                return;
+            }
+            if (config.layout.Length != config.rows * config.cols)
+            {
+                isRendering = false;
+                return;
+            }
+
+            currentConfig = config;
             if (occupancyManager == null)
             {
                 occupancyManager = GameManager.Instance.gridOccupancyManager;
@@ -60,6 +85,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             occupancyManager.Init(config);
 
             Vector3 centerOffset = GetCenterOffset(config);
+
             for (int r = 0; r < config.rows; r++)
             {
                 for (int c = 0; c < config.cols; c++)
@@ -67,41 +93,91 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                     int index = r * config.cols + c;
                     if (index >= config.layout.Length) continue;
                     int objId = config.layout[index];
-                    if (objId > 0) SpawnObject(config, r, c, objId, centerOffset);
+                    if (objId > 0)
+                        SpawnObject(config, r, c, objId, centerOffset);
                 }
             }
 
             isRendering = false;
-            foreach (var pipe in pipes.Values) pipe.TrySpawnNext();
+            //foreach (var pipe in pipes.Values)
+            //    pipe.TrySpawnNext();
+
             HandlePairs();
             UpdateAllSpoolsState();
         }
 
-        public void NotifyCellEmpty(int r, int c)
+        private void ClearChildren()
         {
-            spools.Remove((r, c));
-            foreach (var n in new (int, int)[] { (r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1) })
+            List<GameObject> children = new List<GameObject>();
+            foreach (Transform child in transform)
+                children.Add(child.gameObject);
+
+            foreach (var obj in children)
             {
-                if (pipes.TryGetValue(n, out var pipe) && pipe.IsBaseCell(r, c))
-                    pipe.TrySpawnNext();
+                if (obj.TryGetComponent<Spool>(out var spool))
+                {
+                    spool.ResetToPrefabState();
+
+                    foreach (var t in obj.GetComponents<GridSpoolTracker>()) Destroy(t);
+                    foreach (var pm in obj.GetComponents<PairMarker>()) Destroy(pm);
+                    foreach (var km in obj.GetComponents<KeyMover>()) Destroy(km);
+
+                    List<GameObject> removeChildren = new List<GameObject>();
+                    foreach (Transform ch in obj.transform)
+                    {
+                        if (ch.gameObject.name.StartsWith("Lock_") ||
+                            ch.gameObject.name.StartsWith("Key_") ||
+                            ch.gameObject.name.StartsWith("Ice") ||
+                            ch.CompareTag("Key"))
+                        {
+                            removeChildren.Add(ch.gameObject);
+                        }
+                    }
+                    foreach (var rc in removeChildren) Destroy(rc);
+
+                    PoolManager.Instance.Return(obj);
+                }
+                else if (obj.TryGetComponent<Pipe>(out var pipe))
+                {
+                    Destroy(obj);
+                }
+                else
+                {
+                    Destroy(obj);
+                }
             }
 
-            if (!IsBaseReserved(r, c))
-                occupancyManager.SetOccupied(r, c, false);
-            else
-                occupancyManager.SetOccupied(r, c, true);
-
-            UpdateAllSpoolsState();
+            spools.Clear();
+            pipes.Clear();
+            blockedCells.Clear();
+            reservedBaseCells.Clear();
         }
 
-        public void MarkCellBlocked(int r, int c) => blockedCells.Add((r, c));
-        public bool IsCellBlocked(int r, int c) => blockedCells.Contains((r, c));
+        #endregion
 
-        public void MarkBaseReserved(int r, int c) => reservedBaseCells.Add((r, c));
-        public void UnmarkBaseReserved(int r, int c) => reservedBaseCells.Remove((r, c));
-        public bool IsBaseReserved(int r, int c) => reservedBaseCells.Contains((r, c));
+        #region Spawning
+        private void SpawnObject(GridConfig config, int r, int c, int objId, Vector3 centerOffset)
+        {
+            if (IsPipe(objId)) { SpawnPipe(config, r, c, objId, centerOffset); return; }
 
-        public Spool GetSpoolAt(int row, int col) => spools.TryGetValue((row, col), out var s) ? s : null;
+            var (prefabId, states) = ParseObjectId(objId);
+            if (prefabId == 0) return;
+
+            GameObject prefab = prefabDatabase.GetPrefab(prefabId);
+            if (prefab == null) return;
+
+            GameObject obj = PoolManager.Instance.Get(prefab, transform);
+            if (obj.TryGetComponent<Spool>(out var spool))
+            {
+                spool.ResetState();
+                obj.transform.localPosition = GetObjectPosition(r, c, config, centerOffset);
+                obj.name = $"Obj_{objId}_{r}_{c}";
+                spool.SetGridPosition(r, c);
+                spools[(r, c)] = spool;
+                ApplyStates(spool, obj, prefabId, states);
+                occupancyManager.SetOccupied(r, c, true);
+            }
+        }
 
         public void SpawnSpoolAt(int r, int c, int prefabId, Vector3? startPos = null)
         {
@@ -127,48 +203,11 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 tracker.Init(this, r, c);
 
                 if (startPos != null)
-                    obj.transform.DOLocalMove(targetPos, 0.5f).SetEase(DG.Tweening.Ease.OutBack);
+                    obj.transform.DOLocalMove(targetPos, 0.5f).SetEase(Ease.OutBack);
 
                 UpdateAllSpoolsState();
             }
         }
-
-
-        public Vector3 GetCenterOffset(GridConfig config) =>
-            new Vector3((config.cols - 1) * config.cellSpacing / 2f, 0, 0);
-
-        public Vector3 GetObjectPosition(int r, int c, GridConfig config, Vector3 centerOffset) =>
-            new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
-
-        private void ClearChildren()
-        {
-            foreach (Transform child in transform) PoolManager.Instance.Return(child.gameObject);
-        }
-
-        private void SpawnObject(GridConfig config, int r, int c, int objId, Vector3 centerOffset)
-        {
-            if (IsPipe(objId)) { SpawnPipe(config, r, c, objId, centerOffset); return; }
-
-            var (prefabId, states) = ParseObjectId(objId);
-            if (prefabId == 0) return;
-
-            GameObject prefab = prefabDatabase.GetPrefab(prefabId);
-            if (prefab == null) return;
-
-            GameObject obj = PoolManager.Instance.Get(prefab, transform);
-            if (obj.TryGetComponent<Spool>(out var spool))
-            {
-                spool.ResetState();
-                obj.transform.localPosition = GetObjectPosition(r, c, config, centerOffset);
-                obj.name = $"Obj_{objId}_{r}_{c}";
-                spool.SetGridPosition(r, c);
-                spools[(r, c)] = spool;
-                ApplyStates(spool, obj, prefabId, states);
-                occupancyManager.SetOccupied(r, c, true);
-            }
-        }
-
-        private bool IsPipe(int objId) => objId.ToString().Length > 1 && objId.ToString()[0] == '9';
 
         private void SpawnPipe(GridConfig config, int r, int c, int objId, Vector3 centerOffset)
         {
@@ -198,13 +237,9 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 occupancyManager.SetOccupied(r, c, true);
             }
         }
+        #endregion
 
-        private void OnPipeEnd(int baseRow, int baseCol)
-        {
-            blockedCells.Remove((baseRow, baseCol));
-            OnPipeBaseCleared?.Invoke(baseRow, baseCol);
-        }
-
+        #region States
         private (int, List<int>) ParseObjectId(int objId)
         {
             List<int> digits = new();
@@ -294,7 +329,9 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                     spool.SetIceState(true);
             }
         }
+        #endregion
 
+        #region Pairs
         private void HandlePairs()
         {
             HashSet<(int, int)> paired = new();
@@ -322,7 +359,8 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
         }
 
-        private bool IsOpposite(int d1, int d2) => (d1 == 1 && d2 == 2) || (d1 == 2 && d2 == 1) || (d1 == 3 && d2 == 4) || (d1 == 4 && d2 == 3);
+        private bool IsOpposite(int d1, int d2) =>
+            (d1 == 1 && d2 == 2) || (d1 == 2 && d2 == 1) || (d1 == 3 && d2 == 4) || (d1 == 4 && d2 == 3);
 
         private void SpawnPairObject(Spool a, Spool b, int r1, int c1, int r2, int c2, int dir)
         {
@@ -340,7 +378,9 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             var linker = pairObj.AddComponent<PairMarker>();
             linker.Init(a, b, pairObj);
         }
+        #endregion
 
+        #region Update State
         private void UpdateAllSpoolsState()
         {
             foreach (var spool in spools.Values)
@@ -370,5 +410,44 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             else
                 spool.SetDownState();
         }
+        #endregion
+
+        #region Helpers
+        public Vector3 GetCenterOffset(GridConfig config) =>
+            new Vector3((config.cols - 1) * config.cellSpacing / 2f, 0, 0);
+
+        public Vector3 GetObjectPosition(int r, int c, GridConfig config, Vector3 centerOffset) =>
+            new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
+
+        private bool IsPipe(int objId) => objId.ToString().Length > 1 && objId.ToString()[0] == '9';
+
+        private void OnPipeEnd(int baseRow, int baseCol)
+        {
+            blockedCells.Remove((baseRow, baseCol));
+            OnPipeBaseCleared?.Invoke(baseRow, baseCol);
+        }
+
+        public void NotifyCellEmpty(int r, int c)
+        {
+            spools.Remove((r, c));
+            foreach (var n in new (int, int)[] { (r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1) })
+            {
+                if (pipes.TryGetValue(n, out var pipe) && pipe.IsBaseCell(r, c))
+                {
+                    pipe.TrySpawnNext();
+                    //Debug.LogWarning("1");
+                }
+                
+                    
+            }
+
+            if (!IsBaseReserved(r, c))
+                occupancyManager.SetOccupied(r, c, false);
+            else
+                occupancyManager.SetOccupied(r, c, true);
+
+            UpdateAllSpoolsState();
+        }
+        #endregion
     }
 }

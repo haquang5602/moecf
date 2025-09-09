@@ -27,7 +27,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 173113016702247332}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.8660254, z: -0.5, w: 0}
+  m_LocalRotation: {x: 0, y: 0.8191521, z: -0.5735764, w: 0}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 20, y: 20, z: 20}
   m_ConstrainProportionsScale: 0
@@ -38,7 +38,7 @@ Transform:
   - {fileID: 2648170899856258018}
   - {fileID: 6806164007440109321}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 60, y: 180, z: 0}
+  m_LocalEulerAnglesHint: {x: 70, y: 180, z: 0}
 --- !u!114 &2133619220291976408
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69,7 +69,6 @@ MonoBehaviour:
   hiddenObject: {fileID: 9150725755913166846}
   tickObject: {fileID: 3909592820531134467}
   cutObject: {fileID: 2697091690909332518}
-  cupDatabase: {fileID: 11400000, guid: e60e1bd11311af841bfb07ce0cb7c149, type: 2}
   fabricStorage:
     maxFabric: 3
 --- !u!114 &-6727083534528053913

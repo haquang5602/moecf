@@ -1,3 +1,4 @@
+using Com.Hapiga.CoffeeMoe.Manager;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -30,10 +31,15 @@ public class UILoseGame : Hapiga.UI.BaseUI
     private void TryAgain()
     {
         //TODO: check life on data
-        bool HaveLife = Random.Range(0, 2) == 1;
+        bool HaveLife = true;
         if(HaveLife)
         {
             //TODO: Try again
+
+           GameManager.Instance.spoolSlots.ClearAllSlots();
+            int currentLevel = SaveManager.LoadLevel();
+            LevelStateManager.Instance.StartLevel(currentLevel);
+            CloseUI();
         }
         else
         {

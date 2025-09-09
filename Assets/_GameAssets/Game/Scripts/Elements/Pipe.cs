@@ -58,7 +58,9 @@ namespace Com.Hapiga.CoffeeMoe.Element
             foreach (var id in ids) spawnQueue.Enqueue(id);
 
             var (br, bc) = GetBaseCell();
-            int existing = gridRenderer.GetSpoolAt(br, bc) != null ? 1 : 0;
+            bool occupied = gridRenderer.occupancyManager.IsOccupied(br, bc);
+            int existing = occupied ? 1 : 0;
+
 
             totalQueueCount = ids.Count + existing;
             spawnedCount = 0;
@@ -76,6 +78,8 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
             var (br, bc) = GetBaseCell();
             if (gridRenderer.GetSpoolAt(br, bc) != null) return;
+            if (gridRenderer.GetSpoolAt(br, bc) != null) return;
+
 
             int id = spawnQueue.Dequeue();
             bool wasLastQueued = spawnQueue.Count == 0;

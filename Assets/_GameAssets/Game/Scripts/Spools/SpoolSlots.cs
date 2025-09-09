@@ -7,20 +7,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 {
     public class SpoolSlots : MonoBehaviour, ISlotManager
     {
-        [SerializeField] private List<Transform> spoolPositions;
-
-        private List<Slot> slots = new List<Slot>();
-
-        private void Awake()
-        {
-            foreach (var transform in spoolPositions)
-            {
-                if (transform != null)
-                {
-                    slots.Add(new Slot(transform));
-                }
-            }
-        }
+        [SerializeField] private List<Slot> slots = new List<Slot>();
 
         public bool TryGetFreeSlot(out Transform slotTransform)
         {
@@ -28,7 +15,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             {
                 if (!slot.IsOccupied)
                 {
-                    slotTransform = slot.Transform;
+                    slotTransform = slot.transform;
                     return true;
                 }
             }
@@ -85,7 +72,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
             if (spool != null)
             {
-                spool.ClearCups();  
                 spool.ClearSlot();
                 PoolManager.Instance.Return(spool.gameObject);
             }
@@ -100,7 +86,18 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private Slot FindSlot(Transform transform)
         {
-            return slots.Find(s => s.Transform == transform);
+            return slots.Find(s => s.transform == transform);
+        }
+
+        public void ClearAllSlots()
+        {
+            foreach (var slot in slots)
+            {
+                if (slot.IsOccupied)
+                {
+                    RemoveSpoolFromSlot(slot.transform);
+                }
+            }
         }
     }
 }
