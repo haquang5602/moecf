@@ -1,4 +1,5 @@
-﻿using Com.Hapiga.CoffeeMoe.Manager;
+﻿using Com.Hapiga.CoffeeMoe.Common;
+using Com.Hapiga.CoffeeMoe.Manager;
 using DG.Tweening;
 using System;
 using System.Collections;
@@ -70,7 +71,11 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                 flow.rolls.Remove(firstRoll);
 
             if (firstRoll != null)
-                Destroy(firstRoll.gameObject);
+            {
+                //firstRoll.IsRemoving = false; 
+                PoolManager.Instance.Return(firstRoll.gameObject);
+            }
+
 
             if (flow.rolls.Count > 0 && flow.rolls[0] != null)
             {
@@ -114,7 +119,9 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                 if (index >= 0)
                 {
                     flow.rolls.RemoveAt(index);
-                    Destroy(roll.gameObject);
+                    //roll.IsRemoving = false; 
+                    PoolManager.Instance.Return(roll.gameObject);
+
 
                     for (int i = index; i < flow.rolls.Count; i++)
                     {
@@ -205,7 +212,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                 flows.Add(newFlow);
             }
 
-            targetLocalPos.y = 0f; // y theo parent
+            targetLocalPos.y = 0f;
             yield return firstRoll.transform.DOLocalMove(targetLocalPos, moveDuration)
                 .SetEase(Ease.OutQuad)
                 .WaitForCompletion();

@@ -66,8 +66,14 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private void ClearFabric()
         {
-            foreach (Transform child in transform)
+            var children = new Transform[transform.childCount];
+            for (int i = 0; i < transform.childCount; i++)
+                children[i] = transform.GetChild(i);
+
+            foreach (var child in children)
                 PoolManager.Instance.Return(child.gameObject);
         }
+
+
     }
 }

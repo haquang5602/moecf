@@ -88,5 +88,12 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
         {
             unitAmount = amount;
         }
+        public void ResetFabric()
+        {
+            SetHiddenState(false);
+            SetRow(-1);
+            SetCol(-1);
+        }
+
     }
 }

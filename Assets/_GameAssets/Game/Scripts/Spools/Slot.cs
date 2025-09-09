@@ -80,7 +80,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         {
             if (max <= 0) return;
 
-            float targetFill = (float)current / max;
+            float targetFill = (float)(max - current) / max;
             int targetPercent = Mathf.RoundToInt(targetFill * 100f);
 
             if (fillImage != null)
@@ -110,7 +110,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
             if (currentSpool != null)
             {
-                float startFill = (float)currentSpool.CurrentFabric / currentSpool.MaxFabric;
+                float startFill = (float)(currentSpool.MaxFabric - currentSpool.CurrentFabric) / currentSpool.MaxFabric;
                 int startPercent = Mathf.RoundToInt(startFill * 100f);
 
                 if (fillImage != null) fillImage.fillAmount = startFill;
