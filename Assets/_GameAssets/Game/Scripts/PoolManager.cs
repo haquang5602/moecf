@@ -9,13 +9,13 @@ namespace Com.Hapiga.CoffeeMoe.Common
     [Singleton(DontDestroyOnLoad = true)]
     public class PoolManager : SingletonBehavior<PoolManager>
     {
-
         private Dictionary<GameObject, Queue<GameObject>> pools = new();
         private Dictionary<GameObject, GameObject> instanceToPrefab = new();
 
         protected override void Awake()
         {
             base.Awake();
+            //SaveManager.ResetData();
         }
 
         public GameObject Get(GameObject prefab, Transform parent = null)
@@ -31,8 +31,10 @@ namespace Com.Hapiga.CoffeeMoe.Common
             else
             {
                 obj = Instantiate(prefab);
-                instanceToPrefab[obj] = prefab;
             }
+
+            if (!instanceToPrefab.ContainsKey(obj))
+                instanceToPrefab[obj] = prefab;
 
             if (obj.TryGetComponent<Spool>(out var spool))
                 spool.ResetState();
@@ -50,13 +52,15 @@ namespace Com.Hapiga.CoffeeMoe.Common
 
             if (!instanceToPrefab.TryGetValue(obj, out var prefab))
             {
-                Debug.LogWarning($"[PoolManager] Không tìm thấy prefab gốc cho {obj.name}, destroy luôn!");
-                Destroy(obj);
+                obj.SetActive(false);
+                obj.transform.SetParent(transform, false);
+                obj.transform.localPosition = Vector3.zero;
                 return;
             }
 
             obj.SetActive(false);
             obj.transform.SetParent(transform, false);
+            obj.transform.localPosition = Vector3.zero;
             pools[prefab].Enqueue(obj);
         }
     }

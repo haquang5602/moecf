@@ -72,7 +72,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
             {
                 var currentSlot = spool.CurrentSlot;
                 spool.ClearSlot();
-                PoolManager.Instance.Return(spool.gameObject);
+                //PoolManager.Instance.Return(spool.gameObject);
 
                 if (currentSlot != null)
                 {

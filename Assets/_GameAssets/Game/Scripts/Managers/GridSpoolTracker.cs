@@ -16,7 +16,7 @@ public class GridSpoolTracker : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (gridRenderer != null)
-            gridRenderer.NotifyCellEmpty(row, col);
+        //if (gridRenderer != null)
+        //    gridRenderer.NotifyCellEmpty(row, col);
     }
 }  

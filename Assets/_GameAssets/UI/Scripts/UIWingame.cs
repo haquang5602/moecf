@@ -20,6 +20,8 @@ public class UIWingame : Hapiga.UI.BaseUI
 
     private void Next()
     {
+        CloseUI();
+        UIManager.Instance?.UIHome.Show();
         //TODO: Next
     }
     public void ShowUI()

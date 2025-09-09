@@ -1,12 +1,25 @@
+using Com.Hapiga.CoffeeMoe.Manager;
+using Helper;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Helper;
-using Com.Hapiga.CoffeeMoe.Manager;
 
 public class UIHome : Hapiga.UI.BaseUI
 {
     [SerializeField] Button btnProfile, btnLife, btnCoin, btnSetting;
     [SerializeField] Button btnShop, btnHome, btnQuest, btnPlay;
+    [SerializeField] TextMeshProUGUI txtCurrentLevel;
+
+    private void OnEnable()
+    {
+        SaveManager.OnLevelChanged += UpdateCurrentLevelText;
+    }
+
+    private void OnDisable()
+    {
+        SaveManager.OnLevelChanged -= UpdateCurrentLevelText;
+    }
+
     private void Start()
     {
         btnSetting.onClick.AddListener(OpenUISetting);
@@ -17,7 +30,10 @@ public class UIHome : Hapiga.UI.BaseUI
         btnHome.onClick.AddListener(ShowUIHome);
         btnQuest.onClick.AddListener(ShowUIQuest);
         btnPlay.onClick.AddListener(PlayGame);
+
+        UpdateCurrentLevelText();
     }
+
     private void OpenUISetting()
     {
         UIManager.Instance?.UISetting.OpenUI(OpenSettingPlacement.Home);
@@ -50,15 +66,25 @@ public class UIHome : Hapiga.UI.BaseUI
     {
         //TODO: showUIquest
     }
+
     private void PlayGame()
     {
         CloseUI();
         UIManager.Instance.UIIngame.Show();
-        LevelStateManager.Instance.StartLevel(30);
+
+        int currentLevel = SaveManager.LoadLevel();
+        LevelStateManager.Instance.StartLevel(currentLevel);
     }
 
     private void CloseUI()
     {
         Hide();
+    }
+
+    private void UpdateCurrentLevelText()
+    {
+        int currentLevel = SaveManager.LoadLevel();
+        if (txtCurrentLevel != null)
+            txtCurrentLevel.text = $"Level {currentLevel}";
     }
 }

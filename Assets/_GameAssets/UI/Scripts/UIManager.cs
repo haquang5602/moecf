@@ -15,10 +15,6 @@ public class UIManager : UIManagerSingleton<UIManager>
     public UINewElement UINewElement;
     public UILifeCoin UILifeCoin;
 
-
-
-
-
     private void Start()
     {
         if (LevelStateManager.Instance != null)
@@ -27,7 +23,6 @@ public class UIManager : UIManagerSingleton<UIManager>
             LevelStateManager.Instance.OnLevelLost += ShowLoseUI;
         }
     }
-
 
     private void OnDisable()
     {
@@ -38,16 +33,17 @@ public class UIManager : UIManagerSingleton<UIManager>
         }
     }
 
-
     private void ShowWinUI()
     {
         UIWingame.ShowUI();
+
+        int currentLevel = SaveManager.LoadLevel();
+        int nextLevel = currentLevel + 1;
+        SaveManager.SaveLevel(nextLevel);
     }
 
-        private void ShowLoseUI()
+    private void ShowLoseUI()
     {
         UILoseGame.OpenUI();
     }
-
 }
-

@@ -21,8 +21,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         [SerializeField] private GameObject tickObject;
         [SerializeField] private GameObject cutObject;
 
-        //[Header("Cup System")]
-        //[SerializeField] private CupDatabase cupDatabase;
         private readonly List<GameObject> spawnedCups = new List<GameObject>();
 
         public event System.Action<bool> OnCanMoveChanged;
@@ -43,6 +41,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         public bool IsHidden => hiddenObject != null && hiddenObject.activeSelf;
         public bool IsDown => downObject != null && downObject.activeSelf;
 
+        public event System.Action<int, int> OnFabricChanged;
         public int CurrentFabric => fabricStorage.Current;
         public int MaxFabric => fabricStorage.Max;
         public int RemainingFabric => MaxFabric - CurrentFabric;
@@ -101,7 +100,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             }
         }
 
-
         public void SetGridPosition(int row, int col)
         {
             Row = row;
@@ -115,6 +113,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         {
             slotHandler.ClearSlot();
             fabricStorage.Reset();
+            OnFabricChanged?.Invoke(CurrentFabric, MaxFabric);
         }
 
         public void SetTick(bool active)
@@ -134,17 +133,32 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             if (upObject != null) upObject.SetActive(false);
             if (downObject != null) downObject.SetActive(false);
             if (hiddenObject != null) hiddenObject.SetActive(false);
-            if(tickObject != null) tickObject.SetActive(false);
-            if(cutObject != null) cutObject.SetActive(false);
+            if (tickObject != null) tickObject.SetActive(false);
+            if (cutObject != null) cutObject.SetActive(false);
             CanMove = false;
             isIce = false;
             slotHandler.ClearSlot();
             fabricStorage.Reset();
         }
+        public void ResetToPrefabState()
+        {
+            ResetState();
+            Row = -1;
+            Col = -1;
+            transform.localPosition = Vector3.zero;
+            //transform.localRotation = Quaternion.identity;
+            gameObject.SetActive(true);
+
+            //ClearCups();
+        }
 
         public void AddFabric(int amount) => fabricStorage.Add(amount);
         public void ResetFabric() => fabricStorage.Reset();
-        public void AddFabricUnits(int units) => fabricStorage.Add(units);
+        public void AddFabricUnits(int units)
+        {
+            fabricStorage.Add(units);
+            OnFabricChanged?.Invoke(CurrentFabric, MaxFabric);
+        }
 
         public bool TryMoveToFreeSlot(SpoolSlots slots)
         {
@@ -157,79 +171,46 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             return false;
         }
 
-        //public void SpawnCups(Transform slot, float offset = 0.7f)
+        //public void ClearCups()
         //{
-        //    ClearCups();
-
-        //    if (cupDatabase == null)
+        //    foreach (var cup in spawnedCups)
         //    {
-        //        Debug.LogWarning("CupDatabase chưa gán cho Spool!");
-        //        return;
+        //        if (cup != null)
+        //            PoolManager.Instance.Return(cup);
         //    }
-
-        //    GameObject cupPrefab = cupDatabase.GetCupPrefab(spoolID);
-        //    if (cupPrefab == null)
-        //    {
-        //        Debug.LogWarning($"Không tìm thấy Cup prefab cho SpoolID {spoolID}");
-        //        return;
-        //    }
-
-        //    float[] offsets = { offset, 0f, -offset };
-
-        //    for (int i = 0; i < offsets.Length; i++)
-        //    {
-        //        Vector3 pos = slot.position + Vector3.up * offsets[i];
-
-        //        GameObject cup = PoolManager.Instance.Get(cupPrefab);
-        //        cup.transform.SetPositionAndRotation(pos, cupPrefab.transform.rotation);
-
-        //        spawnedCups.Add(cup);
-        //    }
-
-        //    if (upObject != null) upObject.SetActive(false);
-        //    if (downObject != null) downObject.SetActive(false);
-        //    if (hiddenObject != null) hiddenObject.SetActive(false);
+        //    spawnedCups.Clear();
         //}
 
-        public void ClearCups()
-        {
-            foreach (var cup in spawnedCups)
-            {
-                if (cup != null)
-                    PoolManager.Instance.Return(cup);
-            }
-            spawnedCups.Clear();
-        }
+        //public void ConsumeOneCup(Vector3 targetPos, float duration = 0.5f)
+        //{
+        //    if (spawnedCups.Count == 0) return;
 
-        public void ConsumeOneCup(Vector3 targetPos, float duration = 0.5f)
-        {
-            if (spawnedCups.Count == 0) return;
+        //    GameObject cup = spawnedCups[0];
+        //    spawnedCups.RemoveAt(0);
 
-            GameObject cup = spawnedCups[0];
-            spawnedCups.RemoveAt(0);
+        //    if (cup == null) return;
 
-            if (cup == null) return;
+        //    cup.transform.DOMove(targetPos, duration)
+        //        .SetEase(Ease.OutQuad)
+        //        .OnComplete(() =>
+        //        {
+        //            PoolManager.Instance.Return(cup);
 
-            cup.transform.DOMove(targetPos, duration)
-                .SetEase(Ease.OutQuad)
-                .OnComplete(() =>
-                {
-                    PoolManager.Instance.Return(cup);
+        //            if (spawnedCups.Count == 0)
+        //            {
+        //                var currentSlot = CurrentSlot;
+        //                ClearCups();
+        //                ClearSlot();
+        //                PoolManager.Instance.Return(gameObject);
+        //                if (currentSlot != null)
+        //                {
+        //                    var slots = FindObjectOfType<SpoolSlots>();
+        //                    slots?.RemoveSpoolFromSlot(currentSlot);
+        //                }
+        //            }
+        //        });
+        //}
 
-                    if (spawnedCups.Count == 0)
-                    {
-                        var currentSlot = CurrentSlot;
-                        ClearCups();
-                        ClearSlot();
-                        PoolManager.Instance.Return(gameObject);
-                        if (currentSlot != null)
-                        {
-                            var slots = FindObjectOfType<SpoolSlots>();
-                            slots?.RemoveSpoolFromSlot(currentSlot);
-                        }
-                    }
-                });
-        }
         public void PlayBounceAnimation(System.Action onComplete = null)
         {
             Vector3 original = transform.localScale;
@@ -239,7 +220,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             seq.Append(transform.DOScale(original, 0.05f).SetEase(Ease.OutQuad));
             seq.OnComplete(() => onComplete?.Invoke());
         }
-
     }
 
     public interface ISpool
