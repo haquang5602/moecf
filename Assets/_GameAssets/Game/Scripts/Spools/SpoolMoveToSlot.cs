@@ -131,7 +131,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
                 spool.SetOnSlot(targetSlot);
                 GameManager.Instance?.spoolSlots.AssignSlot(targetSlot, this);
-                //spool.SpawnCups(targetSlot);
             });
         }
 
@@ -152,19 +151,18 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             }
         }
 
-        //public static void BeginPairMove(SpoolMoveToSlot a, Transform slotA, SpoolMoveToSlot b, Transform slotB)
-        //{
-        //    if (a == null || b == null) return;
+        public void ForceMoveToSlot(Transform slot)
+        {
+            var slotManager = GameManager.Instance?.spoolSlots;
+            if (slot == null || slotManager == null) return;
 
-        //    a.targetSlot = slotA;
-        //    b.targetSlot = slotB;
-        //    a.isMoving = b.isMoving = true;
-
-        //    RaiseGroupMoved(a.spool, b.spool);
-
-        //    a.spool.PlayBounceAnimation(a.AnimateToSlot);
-        //    b.spool.PlayBounceAnimation(b.AnimateToSlot);
-        //}
+            if (slotManager.ReserveSlot(slot, this))
+            {
+                targetSlot = slot;
+                isMoving = true;
+                AnimateToSlot();
+            }
+        }
 
         public static void SuppressNextIndividualEvents(params Spool[] spools)
         {

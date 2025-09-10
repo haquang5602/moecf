@@ -146,10 +146,8 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             Row = -1;
             Col = -1;
             transform.localPosition = Vector3.zero;
-            //transform.localRotation = Quaternion.identity;
             gameObject.SetActive(true);
 
-            //ClearCups();
         }
 
         public void AddFabric(int amount) => fabricStorage.Add(amount);
@@ -170,46 +168,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             }
             return false;
         }
-
-        //public void ClearCups()
-        //{
-        //    foreach (var cup in spawnedCups)
-        //    {
-        //        if (cup != null)
-        //            PoolManager.Instance.Return(cup);
-        //    }
-        //    spawnedCups.Clear();
-        //}
-
-        //public void ConsumeOneCup(Vector3 targetPos, float duration = 0.5f)
-        //{
-        //    if (spawnedCups.Count == 0) return;
-
-        //    GameObject cup = spawnedCups[0];
-        //    spawnedCups.RemoveAt(0);
-
-        //    if (cup == null) return;
-
-        //    cup.transform.DOMove(targetPos, duration)
-        //        .SetEase(Ease.OutQuad)
-        //        .OnComplete(() =>
-        //        {
-        //            PoolManager.Instance.Return(cup);
-
-        //            if (spawnedCups.Count == 0)
-        //            {
-        //                var currentSlot = CurrentSlot;
-        //                ClearCups();
-        //                ClearSlot();
-        //                PoolManager.Instance.Return(gameObject);
-        //                if (currentSlot != null)
-        //                {
-        //                    var slots = FindObjectOfType<SpoolSlots>();
-        //                    slots?.RemoveSpoolFromSlot(currentSlot);
-        //                }
-        //            }
-        //        });
-        //}
 
         public void PlayBounceAnimation(System.Action onComplete = null)
         {

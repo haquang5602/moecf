@@ -15,10 +15,10 @@ MonoBehaviour:
   entries:
   - pairId: 1
     type: 2
-    prefab: {fileID: 8062966907831748607, guid: f1f23a8ab34a3a749b2f15fced8f163f, type: 3}
+    prefab: {fileID: 2799380192538262839, guid: bd3aa5164f3b54b4bbebc1a96831ce33, type: 3}
   - pairId: 1
     type: 1
-    prefab: {fileID: 4898322394232796940, guid: 9b75315f7524a054aa6ea3197fc3804d, type: 3}
+    prefab: {fileID: 2324325101929093365, guid: ccf3a2a11f0a17d4ebd62154ca94f51f, type: 3}
   - pairId: 2
     type: 1
     prefab: {fileID: 4898322394232796940, guid: 602fa269e6916d547979d74e779336b2, type: 3}
