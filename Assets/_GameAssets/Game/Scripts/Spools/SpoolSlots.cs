@@ -9,6 +9,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
     {
         [SerializeField] private List<Slot> slots = new List<Slot>();
 
+        // Thử lấy 1 slot trống
         public bool TryGetFreeSlot(out Transform slotTransform)
         {
             foreach (var slot in slots)
@@ -24,12 +25,14 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             return false;
         }
 
+        // Đặt trước slot cho spool
         public bool ReserveSlot(Transform transform, SpoolMoveToSlot spool)
         {
             Slot slot = FindSlot(transform);
             return slot != null && slot.TryAssign(spool);
         }
 
+        // Gán slot cho spool và cập nhật thời gian đến
         public void AssignSlot(Transform transform, SpoolMoveToSlot spool)
         {
             Slot slot = FindSlot(transform);
@@ -38,6 +41,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             if (s != null) s.ArrivalTime = Time.time;
         }
 
+        // Lấy danh sách tất cả spool đang ở các slot
         public List<Spool> GetSpoolsOnSlots()
         {
             List<Spool> result = new List<Spool>();
@@ -59,6 +63,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             return result;
         }
 
+        // Xóa spool khỏi slot và trả về pool
         public void RemoveSpoolFromSlot(Transform transform)
         {
             Slot slot = FindSlot(transform);
@@ -77,16 +82,19 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             }
         }
 
+        // Kiểm tra còn slot trống hay không
         public bool HasFreeSlot()
         {
             return slots.Exists(s => !s.IsOccupied);
         }
 
+        // Tìm slot theo transform
         private Slot FindSlot(Transform transform)
         {
             return slots.Find(s => s.transform == transform);
         }
 
+        // Xóa tất cả spool khỏi các slot
         public void ClearAllSlots()
         {
             var copy = slots.ToArray();

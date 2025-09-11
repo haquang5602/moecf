@@ -17,6 +17,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         public void RenderFabric(GridConfig config)
         {
+            // Render toàn bộ fabric dựa trên GridConfig
             ClearFabric();
             ClearSidePrefabs();
 
@@ -46,6 +47,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private void SpawnFabric(GameObject prefab, int fabricId, int row, int col, float cellSpacing, Vector3 offset, bool hidden)
         {
+            // Spawn một FabricRoll tại vị trí r,c và thêm vào flow manager
             if (prefab == null) return;
             Vector3 pos = new Vector3(col * cellSpacing, row * cellSpacing, 0f) - offset;
             GameObject fabric = PoolManager.Instance.Get(prefab, transform);
@@ -59,10 +61,11 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             AddRollToFlowManager(col, roll);
         }
 
-        private bool IsDelayedFabric(int id) => id >= 10 && id <= 19;
+        private bool IsDelayedFabric(int id) => id >= 10 && id <= 19; // Kiểm tra fabric cần delay
 
         private void AddRollToFlowManager(int flowId, FabricRoll roll)
         {
+            // Thêm roll vào FabricFlowManager, tạo flow mới nếu chưa tồn tại
             if (roll == null || flowManager == null) return;
             if (!flowManager.flows.Exists(f => f.flowId == flowId))
                 flowManager.flows.Add(new FabricFlowManager.FabricFlow { flowId = flowId });
@@ -71,6 +74,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private void SetupFlowManager(GridConfig config)
         {
+            // Reset flow manager và cập nhật cellSpacing
             if (flowManager == null) return;
             flowManager.flows.Clear();
             flowManager.cellSpacing = config.cellSpacing;
@@ -78,6 +82,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private void ClearFabric()
         {
+            // Xóa tất cả FabricRoll con và trả về pool
             var children = new Transform[transform.childCount];
             for (int i = 0; i < transform.childCount; i++)
                 children[i] = transform.GetChild(i);
@@ -88,6 +93,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private void RenderSidePrefabs(GridConfig config, Vector3 bottomCenterOffset)
         {
+            // Render hai side prefab bên trái và phải của grid
             if (sidePrefab == null || config.cols <= 0) return;
 
             float totalWidth = (config.cols - 1) * config.cellSpacing;
@@ -105,6 +111,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private void ClearSidePrefabs()
         {
+            // Xóa side prefab nếu tồn tại
             if (leftSideInstance != null)
                 Destroy(leftSideInstance);
             if (rightSideInstance != null)

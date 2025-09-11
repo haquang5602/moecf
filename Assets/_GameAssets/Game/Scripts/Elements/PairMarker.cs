@@ -14,11 +14,13 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         public void InitDirection(int dir)
         {
+            // Khởi tạo hướng của cặp spool
             Direction = dir;
         }
 
         public void Init(Spool a, Spool b, GameObject obj)
         {
+            // Khởi tạo cặp spool và đăng ký sự kiện di chuyển
             spoolA = a;
             spoolB = b;
             pairObj = obj;
@@ -27,13 +29,16 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void OnDestroy()
         {
+            // Hủy đăng ký sự kiện khi PairMarker bị phá hủy
             SpoolMoveToSlot.OnSpoolMoved -= OnSpoolMoved;
         }
 
         private void OnSpoolMoved(Spool moved)
         {
+            // Xử lý logic khi một spool trong cặp di chuyển
             if (moveHandled) return;
             if (moved != spoolA && moved != spoolB) return;
+
             if (SpoolMoveToSlot.ForceBoosterMove)
             {
                 if (pairObj != null) Destroy(pairObj);
@@ -41,6 +46,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
                 Destroy(this);
                 return;
             }
+
             if (pairObj != null) Destroy(pairObj);
 
             Spool other = moved == spoolA ? spoolB : spoolA;

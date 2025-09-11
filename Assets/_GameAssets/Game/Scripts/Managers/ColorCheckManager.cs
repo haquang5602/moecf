@@ -17,12 +17,14 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private void Update()
         {
+            // Xử lý các spool trên slot và kiểm tra điều kiện thua
             ProcessSpools();
             HandleLoseCheck();
         }
 
         private void ProcessSpools()
         {
+            // Xử lý từng spool trên slot, ghép với roll tương ứng và tiến hành chuyển unit
             if (fabricFlowManager == null || spoolSlots == null) return;
 
             var grouped = spoolSlots.GetSpoolsOnSlots()
@@ -45,6 +47,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private FabricFlowManager.FabricFlow FindMatchingFlow(Spool spool)
         {
+            // Tìm flow đầu tiên có roll khớp với spool
             FabricFlowManager.FabricFlow chosenFlow = null;
             foreach (var flow in fabricFlowManager.flows)
             {
@@ -60,6 +63,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private void ProcessSpoolWithFlow(Spool spool, FabricFlowManager.FabricFlow flow)
         {
+            // Thực hiện chuyển unit giữa spool và roll, xử lý slot khi spool đầy
             if (flow.rolls.Count == 0) return;
 
             spool.IsProcessing = true;
@@ -101,6 +105,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private void HandleLoseCheck()
         {
+            // Kiểm tra điều kiện thua level và gọi LevelStateManager.LoseLevel nếu cần
             if (spoolSlots == null || fabricFlowManager == null) return;
             bool danger = !spoolSlots.HasFreeSlot() &&
                           !fabricFlowManager.IsAnimating &&
@@ -123,6 +128,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private bool HasAnyMatchingSpool()
         {
+            // Kiểm tra có spool nào trên slot khớp với roll còn lại
             foreach (var spool in spoolSlots.GetSpoolsOnSlots())
             {
                 foreach (var flow in fabricFlowManager.flows)

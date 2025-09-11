@@ -29,12 +29,14 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void Awake()
         {
+            // Lấy reference spool và grid
             spool = GetComponent<Spool>();
             grid = GridObjectRenderer.Instance;
         }
 
         private void Update()
         {
+            // Kiểm tra click chuột để thử di chuyển spool vào slot
             if (Input.GetMouseButtonDown(0) && !isMoving && !spool.IsOnSlot)
             {
                 Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -79,6 +81,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void TryMoveToSlot()
         {
+            // Thử tìm slot trống và di chuyển spool vào
             var slotManager = GameManager.Instance?.spoolSlots;
             if (slotManager == null) return;
 
@@ -110,6 +113,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void AnimateToSlot()
         {
+            // Thực hiện animation di chuyển spool lên cao, bay, và hạ xuống slot
             if (targetSlot == null) return;
             initialRotation = transform.rotation;
 
@@ -136,6 +140,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void MoveToSlot(Transform slot)
         {
+            // Di chuyển spool đến slot chỉ định, kèm animation
             var slotManager = GameManager.Instance?.spoolSlots;
             if (slot == null || slotManager == null) return;
 
@@ -153,6 +158,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void ForceMoveToSlot(Transform slot)
         {
+            // Ép spool di chuyển đến slot mà không cần kiểm tra canMove
             var slotManager = GameManager.Instance?.spoolSlots;
             if (slot == null || slotManager == null) return;
 
@@ -166,6 +172,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public static void SuppressNextIndividualEvents(params Spool[] spools)
         {
+            // Ngăn sự kiện di chuyển spool được gọi cho lần di chuyển tiếp theo
             foreach (var s in spools)
             {
                 if (s != null) suppressed.Add(s);
@@ -174,6 +181,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public static void RaiseIndividualMoved(Spool spool)
         {
+            // Gọi sự kiện spool cá nhân di chuyển
             if (suppressed.Contains(spool))
             {
                 suppressed.Remove(spool);
@@ -185,6 +193,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public static void RaiseGroupMoved(Spool a, Spool b)
         {
+            // Gọi sự kiện di chuyển spool theo cặp
             OnSpoolPairMoved?.Invoke(a, b);
         }
     }

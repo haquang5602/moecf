@@ -12,13 +12,17 @@ public class KeyMover : MonoBehaviour
 
     private void Awake()
     {
+        // Lấy instance của GridObjectRenderer
         grid = GridObjectRenderer.Instance;
     }
 
     public void MoveToLock()
     {
+        // Di chuyển key đến lock tương ứng và kích hoạt spool
         if (grid == null) return;
         Transform lockTransform = null;
+
+        // Tìm transform lock phù hợp với PairId
         foreach (Transform t in grid.transform)
         {
             if (t.name.StartsWith($"Lock_{PairId}_"))
@@ -30,13 +34,15 @@ public class KeyMover : MonoBehaviour
 
         if (lockTransform != null)
         {
+            // Di chuyển key đến lock với animation, xóa lock và key sau khi hoàn thành
             transform.DOMove(lockTransform.position, moveDuration).SetEase(Ease.InOutSine)
             .OnComplete(() =>
             {
                 Destroy(lockTransform.gameObject);
-                Destroy(gameObject); 
+                Destroy(gameObject);
 
-                string[] parts = lockTransform.name.Split('_'); 
+                // Kích hoạt spool tại vị trí của lock vừa xóa
+                string[] parts = lockTransform.name.Split('_');
                 int row = int.Parse(parts[2]);
                 int col = int.Parse(parts[3]);
                 var spool = grid.GetSpoolAt(row, col);

@@ -53,28 +53,33 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void Awake()
         {
+            // Khởi tạo trạng thái các object khi spawn
             SetStateObjects(false, false, false);
         }
 
         private void OnDestroy()
         {
+            // Đánh dấu spool đang bị hủy
             isBeingDestroyed = true;
         }
 
         public void InitAsHidden()
         {
+            // Khởi tạo spool ở trạng thái hidden
             SetStateObjects(false, false, true);
             CanMove = false;
         }
 
         public void InitAsNormal(bool startUpState)
         {
+            // Khởi tạo spool ở trạng thái bình thường (up hoặc down)
             if (startUpState) SetUpState();
             else SetDownState();
         }
 
         private void SetStateObjects(bool up, bool down, bool hidden)
         {
+            // Cập nhật trạng thái các object và canMove
             if (this == null || gameObject == null) return;
             if (isBeingDestroyed) return;
             if (upObject != null) upObject.SetActive(up);
@@ -89,6 +94,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void Update()
         {
+            // Xử lý click vào spool khi ở trên slot
             if (!IsOnSlot) return;
             if (!Input.GetMouseButtonDown(0)) return;
 
@@ -104,19 +110,23 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void SetGridPosition(int row, int col)
         {
+            // Gán vị trí lưới
             Row = row;
             Col = col;
         }
 
         public void SetIceState(bool active) => isIce = active;
+
         public void SetOnSlot(Transform slot)
         {
+            // Gán spool vào slot
             slotHandler.AttachToSlot(slot);
             ArrivalTime = Time.time;
         }
 
         public void ClearSlot()
         {
+            // Xóa spool khỏi slot và reset fabric
             slotHandler.ClearSlot();
             fabricStorage.Reset();
             OnFabricChanged?.Invoke(CurrentFabric, MaxFabric);
@@ -136,6 +146,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void ResetState()
         {
+            // Reset trạng thái spool về mặc định
             if (upObject != null) upObject.SetActive(false);
             if (downObject != null) downObject.SetActive(false);
             if (hiddenObject != null) hiddenObject.SetActive(false);
@@ -146,8 +157,10 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             slotHandler.ClearSlot();
             fabricStorage.Reset();
         }
+
         public void ResetToPrefabState()
         {
+            // Reset spool về trạng thái prefab
             ResetState();
             Row = -1;
             Col = -1;
@@ -157,13 +170,14 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void AddFabricUnits(int units)
         {
+            // Thêm fabric vào spool
             fabricStorage.Add(units);
             OnFabricChanged?.Invoke(CurrentFabric, MaxFabric);
         }
 
-
         public void PlayBounceAnimation(System.Action onComplete = null)
         {
+            // Chơi animation bounce cho spool
             Vector3 original = transform.localScale;
             Sequence seq = DOTween.Sequence();
             seq.Append(transform.DOScale(original * 0.7f, 0.05f).SetEase(Ease.OutQuad));

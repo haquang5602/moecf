@@ -24,6 +24,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void Awake()
         {
+            // Khởi tạo UI slot
             SetUIActive(false);
             if (fillImage != null) fillImage.fillAmount = 0f;
             if (progressText != null) progressText.text = "0%";
@@ -31,6 +32,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public bool TryAssign(SpoolMoveToSlot spool)
         {
+            // Thử gán spool nếu slot trống
             if (IsOccupied) return false;
             ForceAssign(spool);
             return true;
@@ -38,6 +40,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void ForceAssign(SpoolMoveToSlot spool)
         {
+            // Gán spool vào slot, đăng ký sự kiện thay đổi fabric
             OccupiedBy = spool;
             currentSpool = spool.GetComponent<Spool>();
 
@@ -59,6 +62,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void Clear()
         {
+            // Xóa spool khỏi slot và reset UI
             if (currentSpool != null && fabricHandler != null)
             {
                 currentSpool.OnFabricChanged -= fabricHandler;
@@ -84,6 +88,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void OnDisable()
         {
+            // Hủy đăng ký sự kiện khi disable
             if (currentSpool != null && fabricHandler != null)
             {
                 currentSpool.OnFabricChanged -= fabricHandler;
@@ -93,6 +98,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void OnDestroy()
         {
+            // Hủy đăng ký sự kiện khi destroy
             if (currentSpool != null && fabricHandler != null)
             {
                 currentSpool.OnFabricChanged -= fabricHandler;
@@ -102,11 +108,13 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void HandleFabricChanged(int current, int max)
         {
+            // Cập nhật UI khi fabric thay đổi
             UpdateUI(current, max);
         }
 
         public void UpdateUI(int current, int max, System.Action onComplete = null)
         {
+            // Cập nhật fill image và text
             if (max <= 0 || fillImage == null) return;
 
             float targetFill = (float)(max - current) / max;
@@ -123,6 +131,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private IEnumerator ShowUIDelayed()
         {
+            // Hiển thị UI với delay
             yield return new WaitForSeconds(uiShowDelay);
             SetUIActive(true);
 
@@ -141,6 +150,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private void SetUIActive(bool active)
         {
+            // Bật/tắt UI slot
             if (bgrImage != null) bgrImage.gameObject.SetActive(active);
             if (fillImage != null) fillImage.gameObject.SetActive(active);
             if (progressText != null) progressText.gameObject.SetActive(active);

@@ -24,6 +24,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void Awake()
         {
+            // Khởi tạo parentSpool, kiểm tra hợp lệ và đặt remainingTurns
             parentSpool = GetComponentInParent<Spool>();
             if (parentSpool == null)
             {
@@ -38,6 +39,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void OnEnable()
         {
+            // Đăng ký sự kiện khi IceTimer được kích hoạt
             if (parentSpool.CanMove)
             {
                 isActive = true;
@@ -56,6 +58,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void OnDisable()
         {
+            // Hủy đăng ký sự kiện khi IceTimer bị vô hiệu hóa
             if (isActive)
                 TurnManager.OnTurnTaken -= OnTurnTaken;
 
@@ -66,6 +69,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void OnPipeBaseCleared(int row, int col)
         {
+            // Kiểm tra nếu ô cleared là neighbor, giảm lượt
             if (IsNeighbor(row, col))
             {
                 StepTurn();
@@ -74,6 +78,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private bool IsNeighbor(int r, int c)
         {
+            // Kiểm tra xem ô (r,c) có nằm cạnh spool không
             int dr = Mathf.Abs(parentSpool.Row - r);
             int dc = Mathf.Abs(parentSpool.Col - c);
             return (dr + dc == 1);
@@ -81,6 +86,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void OnCanMoveChanged(bool canMove)
         {
+            // Bật IceTimer nếu spool có thể di chuyển
             if (canMove && !isActive)
             {
                 isActive = true;
@@ -90,11 +96,13 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void OnTurnTaken()
         {
+            // Giảm lượt mỗi khi turn kết thúc
             StepTurn();
         }
 
         private void StepTurn()
         {
+            // Giảm remainingTurns, hủy IceTimer nếu hết lượt, cập nhật visual
             remainingTurns--;
             if (remainingTurns <= 0)
             {
@@ -108,12 +116,14 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void OnSpoolCanMoveChanged(bool canMove)
         {
+            // Cập nhật trạng thái iceDownObject khi spool không thể di chuyển
             if (iceDownObject != null) iceDownObject.SetActive(!canMove);
             UpdateVisual();
         }
 
         private void UpdateVisual()
         {
+            // Cập nhật visual iceUp dựa trên remainingTurns
             if (!parentSpool.CanMove)
             {
                 if (iceUp1Object != null) iceUp1Object.SetActive(false);
@@ -149,6 +159,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void Bounce(GameObject obj)
         {
+            // Hiệu ứng bounce cho object iceUp
             if (obj == null) return;
             Transform t = obj.transform;
             Vector3 original = t.localScale;

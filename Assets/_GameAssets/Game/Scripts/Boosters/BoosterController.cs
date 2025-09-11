@@ -14,39 +14,9 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         private bool booster1Active = false;
         private bool booster3Active = false;
 
-        //private bool AnyAnimationPlaying()
-        //{
-        //    var fabricFlow = GameManager.Instance?.gridFabricRenderer?.flowManager;
-        //    if (fabricFlow != null && fabricFlow.IsAnimating)
-        //        return true;
-
-        //    var spools = GridObjectRenderer.Instance?.GetAllSpools();
-        //    if (spools != null && spools.Any(s =>
-        //    {
-        //        var moveComp = s.GetComponent<SpoolMoveToSlot>();
-        //        return moveComp != null && moveComp.IsAnimating;
-        //    }))
-        //        return true;
-
-        //    return false;
-        //}
-
-        //private void Update()
-        //{
-        //    if (AnyAnimationPlaying()) return;
-        //    if (Input.GetKeyDown(KeyCode.Alpha1))
-        //        ToggleBooster1();
-
-        //    if (Input.GetKeyDown(KeyCode.Alpha2))
-        //        ActivateBooster2();
-
-        //    if (Input.GetKeyDown(KeyCode.Alpha3))
-        //        ToggleBooster3();
-
-        //}
-
         public void Deactivate()
         {
+            // Tắt booster1 và cập nhật tick cho spools
             booster1Active = false;
             UpdateSpoolTicks();
         }
@@ -57,12 +27,14 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         #region Booster1
         public void ToggleBooster1()
         {
+            // Bật/tắt booster1 và cập nhật tick cho spools
             booster1Active = !booster1Active;
             UpdateSpoolTicks();
         }
 
         private void UpdateSpoolTicks()
         {
+            // Cập nhật trạng thái tick của tất cả spools dựa trên booster1
             var renderer = GridObjectRenderer.Instance;
             if (renderer == null) return;
 
@@ -74,6 +46,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         #region Booster2
         public void ActivateBooster2()
         {
+            // Kích hoạt booster2 nếu điều kiện hợp lệ, di chuyển 2 roll ngẫu nhiên ra ngoài
             var flowManager = GameManager.Instance?.gridFabricRenderer?.flowManager;
             if (flowManager == null) return;
 
@@ -87,6 +60,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private bool CanActivateBooster2(FabricFlowManager flowManager)
         {
+            // Kiểm tra xem booster2 có thể được kích hoạt (các flow đặc biệt rỗng)
             var leftFlow = flowManager.flows.Find(f => f.flowId == -2);
             var rightFlow = flowManager.flows.Find(f => f.flowId == -1);
 
@@ -98,6 +72,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
                   (FabricFlowManager.FabricFlow flow, FabricRoll roll) rollB)
             PickTwoRandomTopRolls(FabricFlowManager flowManager)
         {
+            // Chọn 2 roll trên cùng ngẫu nhiên từ tất cả các flow
             var topRolls = new List<(FabricFlowManager.FabricFlow flow, FabricRoll roll)>();
             foreach (var flow in flowManager.flows)
                 if (flow.rolls.Count > 0 && flow.rolls[0] != null)
@@ -120,6 +95,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
             (FabricFlowManager.FabricFlow flow, FabricRoll roll) rollA,
             (FabricFlowManager.FabricFlow flow, FabricRoll roll) rollB)
         {
+            // Di chuyển hai roll ra ngoài hai bên trái và phải
             int totalCols = flowManager.flows.Count;
             float leftTargetX = flowManager.GetFlowXPosition(0, totalCols) - flowManager.cellSpacing;
             float rightTargetX = flowManager.GetFlowXPosition(totalCols - 1, totalCols) + flowManager.cellSpacing;
@@ -138,6 +114,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private void ExtractLeft(FabricFlowManager flowManager, (FabricFlowManager.FabricFlow flow, FabricRoll roll) target, float targetX)
         {
+            // Di chuyển roll sang flow bên trái với animation
             flowManager.ExtractFirstRollToNewFlowAnimated(
                 target.flow.flowId, -2,
                 new Vector3(targetX, 0, target.roll.InitialPosition.z)
@@ -146,6 +123,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private void ExtractRight(FabricFlowManager flowManager, (FabricFlowManager.FabricFlow flow, FabricRoll roll) target, float targetX)
         {
+            // Di chuyển roll sang flow bên phải với animation
             flowManager.ExtractFirstRollToNewFlowAnimated(
                 target.flow.flowId, -1,
                 new Vector3(targetX, 0, target.roll.InitialPosition.z)
@@ -156,6 +134,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         #region Booster3
         public void ToggleBooster3()
         {
+            // Bật/tắt booster3 nếu có spool trên slot, cập nhật cut objects
             if (!AnySpoolOnSlot()) return;
             booster3Active = !booster3Active;
             UpdateSpoolCutObjects();
@@ -163,6 +142,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private bool AnySpoolOnSlot()
         {
+            // Kiểm tra xem có spool nào đang ở slot không
             var renderer = GridObjectRenderer.Instance;
             if (renderer == null) return false;
 
@@ -171,6 +151,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private void UpdateSpoolCutObjects()
         {
+            // Cập nhật trạng thái cut object của các spool dựa trên booster3
             var renderer = GridObjectRenderer.Instance;
             if (renderer == null) return;
 
@@ -183,6 +164,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         public void HandleBooster3Click(Spool spool)
         {
+            // Xử lý click booster3 trên spool: chuyển fabric từ rolls sang spool
             if (!booster3Active) return;
             if (!spool.IsOnSlot) return;
 
@@ -224,9 +206,6 @@ namespace Com.Hapiga.CoffeeMoe.Manager
             }
 
         }
-
-
-
         #endregion
     }
 }

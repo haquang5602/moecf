@@ -28,16 +28,23 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         public void Init(GridObjectRenderer renderer)
         {
+            // Khởi tạo pipe với GridObjectRenderer
             gridRenderer = renderer;
             isSpoolOnBase = false;
             if (pipeVisual == null && transform.childCount > 0)
                 pipeVisual = transform.GetChild(0);
         }
 
-        public void SetGridPosition(int r, int c) { row = r; col = c; }
+        public void SetGridPosition(int r, int c)
+        {
+            // Thiết lập vị trí hàng/cột của pipe
+            row = r;
+            col = c;
+        }
 
         public void SetDirection(PipeDirection dir)
         {
+            // Thiết lập hướng của pipe và xoay visual
             direction = dir;
             float angle = dir switch
             {
@@ -54,13 +61,13 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         public void SetQueue(List<int> ids)
         {
+            // Thiết lập danh sách spool sẽ spawn từ pipe
             spawnQueue.Clear();
             foreach (var id in ids) spawnQueue.Enqueue(id);
 
             var (br, bc) = GetBaseCell();
             bool occupied = gridRenderer.occupancyManager.IsOccupied(br, bc);
             int existing = occupied ? 1 : 0;
-
 
             totalQueueCount = ids.Count + existing;
             spawnedCount = 0;
@@ -74,12 +81,11 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         public void TrySpawnNext()
         {
+            // Thử spawn spool tiếp theo từ queue
             if (spawnQueue.Count == 0 || gridRenderer == null || isSpoolOnBase) return;
 
             var (br, bc) = GetBaseCell();
             if (gridRenderer.GetSpoolAt(br, bc) != null) return;
-            if (gridRenderer.GetSpoolAt(br, bc) != null) return;
-
 
             int id = spawnQueue.Dequeue();
             bool wasLastQueued = spawnQueue.Count == 0;
@@ -101,20 +107,24 @@ namespace Com.Hapiga.CoffeeMoe.Element
             });
         }
 
-
         public bool IsBaseCell(int r, int c)
         {
+            // Kiểm tra xem ô cho trước có phải là base cell của pipe
             var (br, bc) = GetBaseCell();
             return br == r && bc == c;
         }
 
-        public (int, int) GetBaseCell() => direction switch
+        public (int, int) GetBaseCell()
         {
-            PipeDirection.Up => (row - 1, col),
-            PipeDirection.Down => (row + 1, col),
-            PipeDirection.Left => (row, col - 1),
-            PipeDirection.Right => (row, col + 1),
-            _ => (row, col)
-        };
+            // Lấy vị trí base cell dựa trên hướng của pipe
+            return direction switch
+            {
+                PipeDirection.Up => (row - 1, col),
+                PipeDirection.Down => (row + 1, col),
+                PipeDirection.Left => (row, col - 1),
+                PipeDirection.Right => (row, col + 1),
+                _ => (row, col)
+            };
+        }
     }
 }
