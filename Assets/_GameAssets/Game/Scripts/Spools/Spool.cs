@@ -41,6 +41,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         public bool IsFull => fabricStorage.IsFull;
         public bool IsHidden => hiddenObject != null && hiddenObject.activeSelf;
         public bool IsDown => downObject != null && downObject.activeSelf;
+        public float ArrivalTime { get; set; }
 
         public event System.Action<int, int> OnFabricChanged;
         public int CurrentFabric => fabricStorage.Current;
@@ -108,7 +109,11 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         }
 
         public void SetIceState(bool active) => isIce = active;
-        public void SetOnSlot(Transform slot) => slotHandler.AttachToSlot(slot);
+        public void SetOnSlot(Transform slot)
+        {
+            slotHandler.AttachToSlot(slot);
+            ArrivalTime = Time.time;
+        }
 
         public void ClearSlot()
         {
@@ -150,34 +155,12 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             gameObject.SetActive(true);
         }
 
-        public void AddFabric(int amount)
-        {
-            fabricStorage.Add(amount);
-            OnFabricChanged?.Invoke(CurrentFabric, MaxFabric);
-        }
-
-        public void ResetFabric()
-        {
-            fabricStorage.Reset();
-            OnFabricChanged?.Invoke(CurrentFabric, MaxFabric);
-        }
-
         public void AddFabricUnits(int units)
         {
             fabricStorage.Add(units);
             OnFabricChanged?.Invoke(CurrentFabric, MaxFabric);
         }
 
-        public bool TryMoveToFreeSlot(SpoolSlots slots)
-        {
-            if (IsOnSlot) return false;
-            if (slots.TryGetFreeSlot(out Transform freeSlot))
-            {
-                SetOnSlot(freeSlot);
-                return true;
-            }
-            return false;
-        }
 
         public void PlayBounceAnimation(System.Action onComplete = null)
         {

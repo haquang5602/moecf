@@ -19,12 +19,14 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         private Spool currentSpool;
         private Tween fillTween;
-        private Tween textTween;
         private Coroutine showUICoroutine;
+        private System.Action<int, int> fabricHandler;
 
         private void Awake()
         {
             SetUIActive(false);
+            if (fillImage != null) fillImage.fillAmount = 0f;
+            if (progressText != null) progressText.text = "0%";
         }
 
         public bool TryAssign(SpoolMoveToSlot spool)
@@ -41,7 +43,14 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
             if (currentSpool != null)
             {
-                currentSpool.OnFabricChanged += HandleFabricChanged;
+                var captured = currentSpool;
+                fabricHandler = (c, m) =>
+                {
+                    if (currentSpool == captured)
+                        UpdateUI(c, m);
+                };
+
+                currentSpool.OnFabricChanged += fabricHandler;
 
                 if (showUICoroutine != null) StopCoroutine(showUICoroutine);
                 showUICoroutine = StartCoroutine(ShowUIDelayed());
@@ -50,8 +59,11 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void Clear()
         {
-            if (currentSpool != null)
-                currentSpool.OnFabricChanged -= HandleFabricChanged;
+            if (currentSpool != null && fabricHandler != null)
+            {
+                currentSpool.OnFabricChanged -= fabricHandler;
+                fabricHandler = null;
+            }
 
             OccupiedBy = null;
             currentSpool = null;
@@ -63,9 +75,29 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             }
 
             fillTween?.Kill();
-            textTween?.Kill();
+
+            if (fillImage != null) fillImage.fillAmount = 0f;
+            if (progressText != null) progressText.text = "0%";
 
             SetUIActive(false);
+        }
+
+        private void OnDisable()
+        {
+            if (currentSpool != null && fabricHandler != null)
+            {
+                currentSpool.OnFabricChanged -= fabricHandler;
+                fabricHandler = null;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (currentSpool != null && fabricHandler != null)
+            {
+                currentSpool.OnFabricChanged -= fabricHandler;
+                fabricHandler = null;
+            }
         }
 
         private void HandleFabricChanged(int current, int max)
@@ -75,30 +107,18 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void UpdateUI(int current, int max, System.Action onComplete = null)
         {
-            if (max <= 0) return;
+            if (max <= 0 || fillImage == null) return;
 
             float targetFill = (float)(max - current) / max;
-            int targetPercent = Mathf.RoundToInt(targetFill * 100f);
 
-            if (fillImage != null)
-            {
-                fillTween?.Kill();
-                fillTween = fillImage.DOFillAmount(targetFill, tweenDuration).SetEase(Ease.OutQuad)
-                    .OnComplete(() => onComplete?.Invoke());
-            }
-
-            if (progressText != null)
-            {
-                int currentValue = fillImage != null ? Mathf.RoundToInt(fillImage.fillAmount * 100f) : 0;
-
-                textTween?.Kill();
-                textTween = DOTween.To(
-                    () => currentValue,
-                    v => { progressText.text = $"{v}%"; },
-                    targetPercent,
-                    tweenDuration
-                ).SetEase(Ease.OutQuad);
-            }
+            fillTween?.Kill();
+            fillTween = fillImage.DOFillAmount(targetFill, tweenDuration).SetEase(Ease.OutQuad)
+                .OnUpdate(() =>
+                {
+                    if (progressText != null)
+                        progressText.text = $"{Mathf.RoundToInt(fillImage.fillAmount * 100f)}%";
+                })
+                .OnComplete(() => onComplete?.Invoke());
         }
 
         private IEnumerator ShowUIDelayed()
@@ -106,14 +126,17 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             yield return new WaitForSeconds(uiShowDelay);
             SetUIActive(true);
 
-            if (currentSpool != null)
+            if (currentSpool != null && currentSpool.MaxFabric > 0 && fillImage != null)
             {
                 float startFill = (float)(currentSpool.MaxFabric - currentSpool.CurrentFabric) / currentSpool.MaxFabric;
+                if (float.IsNaN(startFill) || float.IsInfinity(startFill)) startFill = 0f;
                 int startPercent = Mathf.RoundToInt(startFill * 100f);
 
-                if (fillImage != null) fillImage.fillAmount = startFill;
+                fillImage.fillAmount = Mathf.Clamp01(startFill);
                 if (progressText != null) progressText.text = $"{startPercent}%";
             }
+
+            showUICoroutine = null;
         }
 
         private void SetUIActive(bool active)

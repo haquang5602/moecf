@@ -34,6 +34,8 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         {
             Slot slot = FindSlot(transform);
             slot?.ForceAssign(spool);
+            var s = spool.GetComponent<Spool>();
+            if (s != null) s.ArrivalTime = Time.time;
         }
 
         public bool IsSlotOccupied(Transform transform)
@@ -45,15 +47,17 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         public List<Spool> GetSpoolsOnSlots()
         {
             List<Spool> result = new List<Spool>();
+            HashSet<Spool> seen = new HashSet<Spool>();
 
             foreach (var slot in slots)
             {
                 if (slot.IsOccupied)
                 {
                     var spool = slot.OccupiedBy.GetComponent<Spool>();
-                    if (spool != null && spool.IsOnSlot)
+                    if (spool != null && spool.IsOnSlot && !seen.Contains(spool))
                     {
                         result.Add(spool);
+                        seen.Add(spool);
                     }
                 }
             }
@@ -70,13 +74,13 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             SpoolMoveToSlot spoolMover = slot.OccupiedBy;
             Spool spool = spoolMover.GetComponent<Spool>();
 
+            slot.Clear();
+
             if (spool != null)
             {
                 spool.ClearSlot();
                 PoolManager.Instance.Return(spool.gameObject);
             }
-
-            slot.Clear();
         }
 
         public bool HasFreeSlot()
@@ -91,7 +95,8 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void ClearAllSlots()
         {
-            foreach (var slot in slots)
+            var copy = slots.ToArray();
+            foreach (var slot in copy)
             {
                 if (slot.IsOccupied)
                 {

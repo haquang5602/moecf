@@ -2,6 +2,7 @@
 using Com.Hapiga.CoffeeMoe.Fabric;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Com.Hapiga.CoffeeMoe.Manager
@@ -24,27 +25,23 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         {
             if (fabricFlowManager == null || spoolSlots == null) return;
 
-            HashSet<int> busyIDs = new HashSet<int>();
+            var grouped = spoolSlots.GetSpoolsOnSlots()
+                .GroupBy(s => s.SpoolID)
+                .ToDictionary(g => g.Key, g => g.OrderBy(s => s.ArrivalTime).ToList());
 
-            foreach (var spool in spoolSlots.GetSpoolsOnSlots())
+            foreach (var kv in grouped)
             {
-                if (spool.IsProcessing)
-                {
-                    busyIDs.Add(spool.SpoolID);
-                    continue;
-                }
+                var firstSpool = kv.Value.FirstOrDefault();
+                if (firstSpool == null) continue;
 
-                if (busyIDs.Contains(spool.SpoolID)) continue;
+                if (firstSpool.IsProcessing) continue;
 
-                var chosenFlow = FindMatchingFlow(spool);
+                var chosenFlow = FindMatchingFlow(firstSpool);
                 if (chosenFlow == null) continue;
 
-                busyIDs.Add(spool.SpoolID);
-                ProcessSpoolWithFlow(spool, chosenFlow);
+                ProcessSpoolWithFlow(firstSpool, chosenFlow);
             }
         }
-
-
 
         private FabricFlowManager.FabricFlow FindMatchingFlow(Spool spool)
         {
@@ -64,6 +61,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         private void ProcessSpoolWithFlow(Spool spool, FabricFlowManager.FabricFlow flow)
         {
             if (flow.rolls.Count == 0) return;
+
             spool.IsProcessing = true;
             FabricRoll firstRoll = flow.rolls[0];
             if (firstRoll == null || firstRoll.IsRemoving)
@@ -71,9 +69,13 @@ namespace Com.Hapiga.CoffeeMoe.Manager
                 spool.IsProcessing = false;
                 return;
             }
+
             var currentSlot = spool.CurrentSlot;
             fabricFlowManager.RemoveFirstRollAnimatedToSlot(flow.flowId, currentSlot,
-                onRemoved: () => { spool.IsProcessing = false; },
+                onRemoved: () =>
+                {
+                    spool.IsProcessing = false;
+                },
                 onArriveSlot: () =>
                 {
                     spool.AddFabricUnits(1);
