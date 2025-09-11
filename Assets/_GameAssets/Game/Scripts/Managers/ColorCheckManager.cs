@@ -1,6 +1,7 @@
 ﻿using Com.Hapiga.CoffeeMoe.Common;
 using Com.Hapiga.CoffeeMoe.Fabric;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Com.Hapiga.CoffeeMoe.Manager
@@ -22,14 +23,28 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         private void ProcessSpools()
         {
             if (fabricFlowManager == null || spoolSlots == null) return;
+
+            HashSet<int> busyIDs = new HashSet<int>();
+
             foreach (var spool in spoolSlots.GetSpoolsOnSlots())
             {
-                if (spool.IsProcessing) continue;
+                if (spool.IsProcessing)
+                {
+                    busyIDs.Add(spool.SpoolID);
+                    continue;
+                }
+
+                if (busyIDs.Contains(spool.SpoolID)) continue;
+
                 var chosenFlow = FindMatchingFlow(spool);
                 if (chosenFlow == null) continue;
+
+                busyIDs.Add(spool.SpoolID);
                 ProcessSpoolWithFlow(spool, chosenFlow);
             }
         }
+
+
 
         private FabricFlowManager.FabricFlow FindMatchingFlow(Spool spool)
         {
