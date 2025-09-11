@@ -38,12 +38,6 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             if (s != null) s.ArrivalTime = Time.time;
         }
 
-        public bool IsSlotOccupied(Transform transform)
-        {
-            Slot slot = FindSlot(transform);
-            return slot?.IsOccupied ?? false;
-        }
-
         public List<Spool> GetSpoolsOnSlots()
         {
             List<Spool> result = new List<Spool>();

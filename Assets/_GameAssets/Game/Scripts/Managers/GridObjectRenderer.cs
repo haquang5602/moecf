@@ -34,6 +34,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         public event System.Action<int, int> OnPipeBaseCleared;
 
         #region Public Accessors
+        // Lấy tất cả các Spool đang tồn tại trong grid
         public IEnumerable<Spool> GetAllSpools()
         {
             foreach (Transform child in transform)
@@ -44,17 +45,27 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
         }
 
+        // Lấy Spool tại vị trí (row, col)
         public Spool GetSpoolAt(int row, int col) => spools.TryGetValue((row, col), out var s) ? s : null;
 
+        // Đánh dấu một ô bị block (không spawn được)
         public void MarkCellBlocked(int r, int c) => blockedCells.Add((r, c));
+
+        // Kiểm tra một ô có đang bị block không
         public bool IsCellBlocked(int r, int c) => blockedCells.Contains((r, c));
 
+        // Đánh dấu ô base bị reserve (không giải phóng occupancy)
         public void MarkBaseReserved(int r, int c) => reservedBaseCells.Add((r, c));
+
+        // Bỏ đánh dấu reserve ở ô base
         public void UnmarkBaseReserved(int r, int c) => reservedBaseCells.Remove((r, c));
+
+        // Kiểm tra ô base có đang bị reserve không
         public bool IsBaseReserved(int r, int c) => reservedBaseCells.Contains((r, c));
         #endregion
 
         #region Rendering
+        // Render lại toàn bộ grid theo GridConfig
         public void RenderObjects(GridConfig config)
         {
             ClearChildren();
@@ -99,13 +110,11 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
 
             isRendering = false;
-            //foreach (var pipe in pipes.Values)
-            //    pipe.TrySpawnNext();
-
             HandlePairs();
             UpdateAllSpoolsState();
         }
 
+        // Xóa toàn bộ object con đang tồn tại trong grid
         private void ClearChildren()
         {
             List<GameObject> children = new List<GameObject>();
@@ -117,8 +126,6 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 if (obj.TryGetComponent<Spool>(out var spool))
                 {
                     spool.ResetToPrefabState();
-
-                    foreach (var t in obj.GetComponents<GridSpoolTracker>()) Destroy(t);
                     foreach (var pm in obj.GetComponents<PairMarker>()) Destroy(pm);
                     foreach (var km in obj.GetComponents<KeyMover>()) Destroy(km);
 
@@ -156,10 +163,10 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             blockedCells.Clear();
             reservedBaseCells.Clear();
         }
-
         #endregion
 
         #region Spawning
+        // Spawn object trong grid tại (r, c) theo objId
         private void SpawnObject(GridConfig config, int r, int c, int objId, Vector3 centerOffset)
         {
             if (IsPipe(objId)) { SpawnPipe(config, r, c, objId, centerOffset); return; }
@@ -183,6 +190,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
         }
 
+        // Spawn Spool tại (r, c) với prefabId chỉ định, có thể từ startPos
         public void SpawnSpoolAt(int r, int c, int prefabId, Vector3? startPos = null)
         {
             if (currentConfig == null) return;
@@ -203,9 +211,6 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 spools[(r, c)] = spool;
                 occupancyManager.SetOccupied(r, c, true);
 
-                var tracker = obj.AddComponent<GridSpoolTracker>();
-                tracker.Init(this, r, c);
-
                 if (startPos != null)
                     obj.transform.DOLocalMove(targetPos, 0.5f).SetEase(Ease.OutBack);
 
@@ -213,6 +218,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
         }
 
+        // Spawn Pipe tại (r, c) theo objId và thiết lập queue
         private void SpawnPipe(GridConfig config, int r, int c, int objId, Vector3 centerOffset)
         {
             string idStr = objId.ToString();
@@ -244,6 +250,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         #endregion
 
         #region States
+        // Tách objId thành prefabId và danh sách state
         private (int, List<int>) ParseObjectId(int objId)
         {
             List<int> digits = new();
@@ -259,6 +266,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             return (prefabId, digits);
         }
 
+        // Áp dụng danh sách state cho spool (Hidden, Ice, Pair, LockKey...)
         private void ApplyStates(Spool spool, GameObject obj, int prefabId, List<int> states)
         {
             bool hasHidden = false;
@@ -292,6 +300,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             if (!hasHidden) spool.InitAsNormal(startUpState: false);
         }
 
+        // Áp dụng trạng thái Lock/Key cho spool
         private int ApplyLockKeyState(Spool spool, GameObject obj, List<int> states, int index)
         {
             if (index + 2 >= states.Count) return 2;
@@ -322,6 +331,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             return 2;
         }
 
+        // Áp dụng trạng thái Ice cho spool
         private void ApplyIceState(GameObject obj)
         {
             GameObject icePrefab = prefabDatabase.GetPrefab(100);
@@ -336,6 +346,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         #endregion
 
         #region Pairs
+        // Xử lý các PairMarker và spawn đối tượng Pair giữa 2 spool
         private void HandlePairs()
         {
             HashSet<(int, int)> paired = new();
@@ -363,9 +374,11 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             }
         }
 
+        // Kiểm tra 2 hướng có đối nghịch nhau không
         private bool IsOpposite(int d1, int d2) =>
             (d1 == 1 && d2 == 2) || (d1 == 2 && d2 == 1) || (d1 == 3 && d2 == 4) || (d1 == 4 && d2 == 3);
 
+        // Spawn đối tượng Pair kết nối 2 spool
         private void SpawnPairObject(Spool a, Spool b, int r1, int c1, int r2, int c2, int dir)
         {
             GameObject pairPrefab = prefabDatabase.GetPrefab(102);
@@ -385,12 +398,14 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         #endregion
 
         #region Update State
+        // Cập nhật trạng thái tất cả spool trong grid
         private void UpdateAllSpoolsState()
         {
             foreach (var spool in spools.Values)
                 UpdateSpoolState(spool);
         }
 
+        // Cập nhật trạng thái 1 spool dựa trên pathfinder
         private void UpdateSpoolState(Spool spool)
         {
             var pathFinder = new GridPathFinder(
@@ -417,20 +432,25 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         #endregion
 
         #region Helpers
+        // Lấy offset để căn giữa grid
         public Vector3 GetCenterOffset(GridConfig config) =>
             new Vector3((config.cols - 1) * config.cellSpacing / 2f, 0, 0);
 
+        // Lấy vị trí object trong grid
         public Vector3 GetObjectPosition(int r, int c, GridConfig config, Vector3 centerOffset) =>
             new Vector3(c * config.cellSpacing, -r * config.cellSpacing, -0.5f) - centerOffset;
 
+        // Kiểm tra objId có phải Pipe không
         private bool IsPipe(int objId) => objId.ToString().Length > 1 && objId.ToString()[0] == '9';
 
+        // Xử lý khi Pipe hoàn thành -> giải phóng base cell
         private void OnPipeEnd(int baseRow, int baseCol)
         {
             blockedCells.Remove((baseRow, baseCol));
             OnPipeBaseCleared?.Invoke(baseRow, baseCol);
         }
 
+        // Thông báo một cell rỗng (Spool bị xóa), cập nhật lại occupancy và state
         public void NotifyCellEmpty(int r, int c)
         {
             spools.Remove((r, c));
@@ -439,10 +459,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 if (pipes.TryGetValue(n, out var pipe) && pipe.IsBaseCell(r, c))
                 {
                     pipe.TrySpawnNext();
-                    //Debug.LogWarning("1");
                 }
-                
-                    
             }
 
             if (!IsBaseReserved(r, c))
