@@ -1,5 +1,6 @@
 ﻿using Com.Hapiga.CoffeeMoe.Common;
 using Com.Hapiga.CoffeeMoe.Fabric;
+using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using Com.Hapiga.CoffeeMoe.Manager;
 using DG.Tweening;
 using System.Collections.Generic;
@@ -147,11 +148,20 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             Col = -1;
             transform.localPosition = Vector3.zero;
             gameObject.SetActive(true);
-
         }
 
-        public void AddFabric(int amount) => fabricStorage.Add(amount);
-        public void ResetFabric() => fabricStorage.Reset();
+        public void AddFabric(int amount)
+        {
+            fabricStorage.Add(amount);
+            OnFabricChanged?.Invoke(CurrentFabric, MaxFabric);
+        }
+
+        public void ResetFabric()
+        {
+            fabricStorage.Reset();
+            OnFabricChanged?.Invoke(CurrentFabric, MaxFabric);
+        }
+
         public void AddFabricUnits(int units)
         {
             fabricStorage.Add(units);

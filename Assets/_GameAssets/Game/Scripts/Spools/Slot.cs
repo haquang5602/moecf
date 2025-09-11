@@ -8,12 +8,9 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 {
     public class Slot : MonoBehaviour
     {
-        [Header("UI References")]
         [SerializeField] private Image bgrImage;
         [SerializeField] private Image fillImage;
         [SerializeField] private TextMeshProUGUI progressText;
-
-        [Header("UI Settings")]
         [SerializeField] private float uiShowDelay = 0.2f;
         [SerializeField] private float tweenDuration = 0.3f;
 
@@ -76,7 +73,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             UpdateUI(current, max);
         }
 
-        private void UpdateUI(int current, int max)
+        public void UpdateUI(int current, int max, System.Action onComplete = null)
         {
             if (max <= 0) return;
 
@@ -86,7 +83,8 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             if (fillImage != null)
             {
                 fillTween?.Kill();
-                fillTween = fillImage.DOFillAmount(targetFill, tweenDuration).SetEase(Ease.OutQuad);
+                fillTween = fillImage.DOFillAmount(targetFill, tweenDuration).SetEase(Ease.OutQuad)
+                    .OnComplete(() => onComplete?.Invoke());
             }
 
             if (progressText != null)

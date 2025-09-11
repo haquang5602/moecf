@@ -22,14 +22,11 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         private void ProcessSpools()
         {
             if (fabricFlowManager == null || spoolSlots == null) return;
-
             foreach (var spool in spoolSlots.GetSpoolsOnSlots())
             {
                 if (spool.IsProcessing) continue;
-
                 var chosenFlow = FindMatchingFlow(spool);
                 if (chosenFlow == null) continue;
-
                 ProcessSpoolWithFlow(spool, chosenFlow);
             }
         }
@@ -37,79 +34,64 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         private FabricFlowManager.FabricFlow FindMatchingFlow(Spool spool)
         {
             FabricFlowManager.FabricFlow chosenFlow = null;
-
             foreach (var flow in fabricFlowManager.flows)
             {
                 if (flow.rolls.Count == 0 || flow.rolls[0] == null) continue;
-
                 var firstRoll = flow.rolls[0];
                 if (firstRoll.IsRemoving) continue;
                 if (firstRoll.FabricID != spool.SpoolID) continue;
-
                 if (chosenFlow == null || flow.firstRollAppearTime < chosenFlow.firstRollAppearTime)
                     chosenFlow = flow;
             }
-
             return chosenFlow;
         }
 
         private void ProcessSpoolWithFlow(Spool spool, FabricFlowManager.FabricFlow flow)
         {
             if (flow.rolls.Count == 0) return;
-
             spool.IsProcessing = true;
-
             FabricRoll firstRoll = flow.rolls[0];
             if (firstRoll == null || firstRoll.IsRemoving)
             {
                 spool.IsProcessing = false;
                 return;
             }
-            spool.AddFabricUnits(1);
-            firstRoll.RemoveUnits(1);
-
-            if (spool.RemainingFabric <= 0)
-            {
-                var currentSlot = spool.CurrentSlot;
-                spool.ClearSlot();
-                //PoolManager.Instance.Return(spool.gameObject);
-
-                if (currentSlot != null)
+            var currentSlot = spool.CurrentSlot;
+            fabricFlowManager.RemoveFirstRollAnimatedToSlot(flow.flowId, currentSlot,
+                onRemoved: () => { spool.IsProcessing = false; },
+                onArriveSlot: () =>
                 {
-                    var slots = FindObjectOfType<SpoolSlots>();
-                    slots?.RemoveSpoolFromSlot(currentSlot);
-                }
-            }
+                    spool.AddFabricUnits(1);
+                    firstRoll.RemoveUnits(1);
 
-            if (firstRoll.IsEmpty)
-            {
-                fabricFlowManager.RemoveFirstRoll(flow.flowId, () =>
-                {
-                    spool.IsProcessing = false;
+                    if (spool.RemainingFabric <= 0 && currentSlot != null)
+                    {
+                        var slotComponent = currentSlot.GetComponent<Slot>();
+                        if (slotComponent != null)
+                        {
+                            slotComponent.UpdateUI(spool.CurrentFabric, spool.MaxFabric, () =>
+                            {
+                                spoolSlots.RemoveSpoolFromSlot(currentSlot);
+                            });
+                        }
+                        else
+                        {
+                            spoolSlots.RemoveSpoolFromSlot(currentSlot);
+                        }
+                    }
                 });
-            }
-            else
-            {
-                spool.IsProcessing = false;
-            }
         }
-
-
 
         private void HandleLoseCheck()
         {
             if (spoolSlots == null || fabricFlowManager == null) return;
-
             bool danger = !spoolSlots.HasFreeSlot() &&
                           !fabricFlowManager.IsAnimating &&
                           !HasAnyMatchingSpool();
-
             if (danger)
             {
                 if (loseCheckTimer < 0f)
-                {
                     loseCheckTimer = Time.time;
-                }
                 else if (Time.time - loseCheckTimer >= loseDelay)
                 {
                     LevelStateManager.Instance?.LoseLevel();

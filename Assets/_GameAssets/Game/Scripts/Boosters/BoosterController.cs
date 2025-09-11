@@ -14,36 +14,36 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         private bool booster1Active = false;
         private bool booster3Active = false;
 
-        private bool AnyAnimationPlaying()
-        {
-            var fabricFlow = GameManager.Instance?.gridFabricRenderer?.flowManager;
-            if (fabricFlow != null && fabricFlow.IsAnimating)
-                return true;
+        //private bool AnyAnimationPlaying()
+        //{
+        //    var fabricFlow = GameManager.Instance?.gridFabricRenderer?.flowManager;
+        //    if (fabricFlow != null && fabricFlow.IsAnimating)
+        //        return true;
 
-            var spools = GridObjectRenderer.Instance?.GetAllSpools();
-            if (spools != null && spools.Any(s =>
-            {
-                var moveComp = s.GetComponent<SpoolMoveToSlot>();
-                return moveComp != null && moveComp.IsAnimating;
-            }))
-                return true;
+        //    var spools = GridObjectRenderer.Instance?.GetAllSpools();
+        //    if (spools != null && spools.Any(s =>
+        //    {
+        //        var moveComp = s.GetComponent<SpoolMoveToSlot>();
+        //        return moveComp != null && moveComp.IsAnimating;
+        //    }))
+        //        return true;
 
-            return false;
-        }
+        //    return false;
+        //}
 
-        private void Update()
-        {
-            if (AnyAnimationPlaying()) return;
-            if (Input.GetKeyDown(KeyCode.Alpha1))
-                ToggleBooster1();
+        //private void Update()
+        //{
+        //    if (AnyAnimationPlaying()) return;
+        //    if (Input.GetKeyDown(KeyCode.Alpha1))
+        //        ToggleBooster1();
 
-            if (Input.GetKeyDown(KeyCode.Alpha2))
-                ActivateBooster2();
+        //    if (Input.GetKeyDown(KeyCode.Alpha2))
+        //        ActivateBooster2();
 
-            if (Input.GetKeyDown(KeyCode.Alpha3))
-                ToggleBooster3();
+        //    if (Input.GetKeyDown(KeyCode.Alpha3))
+        //        ToggleBooster3();
 
-        }
+        //}
 
         public void Deactivate()
         {
@@ -55,7 +55,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         public bool Booster3Active => booster3Active;
 
         #region Booster1
-        private void ToggleBooster1()
+        public void ToggleBooster1()
         {
             booster1Active = !booster1Active;
             UpdateSpoolTicks();
@@ -72,7 +72,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         #endregion
 
         #region Booster2
-        private void ActivateBooster2()
+        public void ActivateBooster2()
         {
             var flowManager = GameManager.Instance?.gridFabricRenderer?.flowManager;
             if (flowManager == null) return;
@@ -154,7 +154,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         #endregion
 
         #region Booster3
-        private void ToggleBooster3()
+        public void ToggleBooster3()
         {
             if (!AnySpoolOnSlot()) return;
             booster3Active = !booster3Active;
