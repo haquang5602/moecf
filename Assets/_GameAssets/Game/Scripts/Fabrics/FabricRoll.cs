@@ -45,7 +45,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
         private void UpdateZPosition()
         {
             Vector3 pos = transform.localPosition;
-            pos.z = -1f + row * 0.01f;
+            pos.z = 0f + row * 0.01f;
             transform.localPosition = pos;
         }
 
@@ -88,5 +88,12 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
         {
             unitAmount = amount;
         }
+        public void ResetFabric()
+        {
+            SetHiddenState(false);
+            SetRow(-1);
+            SetCol(-1);
+        }
+
     }
 }

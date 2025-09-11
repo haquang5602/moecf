@@ -8,12 +8,9 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 {
     public class Slot : MonoBehaviour
     {
-        [Header("UI References")]
         [SerializeField] private Image bgrImage;
         [SerializeField] private Image fillImage;
         [SerializeField] private TextMeshProUGUI progressText;
-
-        [Header("UI Settings")]
         [SerializeField] private float uiShowDelay = 0.2f;
         [SerializeField] private float tweenDuration = 0.3f;
 
@@ -76,17 +73,18 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             UpdateUI(current, max);
         }
 
-        private void UpdateUI(int current, int max)
+        public void UpdateUI(int current, int max, System.Action onComplete = null)
         {
             if (max <= 0) return;
 
-            float targetFill = (float)current / max;
+            float targetFill = (float)(max - current) / max;
             int targetPercent = Mathf.RoundToInt(targetFill * 100f);
 
             if (fillImage != null)
             {
                 fillTween?.Kill();
-                fillTween = fillImage.DOFillAmount(targetFill, tweenDuration).SetEase(Ease.OutQuad);
+                fillTween = fillImage.DOFillAmount(targetFill, tweenDuration).SetEase(Ease.OutQuad)
+                    .OnComplete(() => onComplete?.Invoke());
             }
 
             if (progressText != null)
@@ -110,7 +108,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
             if (currentSpool != null)
             {
-                float startFill = (float)currentSpool.CurrentFabric / currentSpool.MaxFabric;
+                float startFill = (float)(currentSpool.MaxFabric - currentSpool.CurrentFabric) / currentSpool.MaxFabric;
                 int startPercent = Mathf.RoundToInt(startFill * 100f);
 
                 if (fillImage != null) fillImage.fillAmount = startFill;

@@ -28,6 +28,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         public void StartLevel(int levelIndex)
         {
+            GameManager.Instance.spoolSlots.ClearAllSlots();
             levelManager.StartLevel(levelIndex);
             SetState(LevelState.Playing);
             OnLevelStarted?.Invoke();

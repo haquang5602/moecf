@@ -50,7 +50,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
                 if (slots != null && slots.TryGetFreeSlot(out Transform freeSlot))
                 {
                     var mover = other.GetComponent<SpoolMoveToSlot>();
-                    if (mover != null) mover.MoveToSlot(freeSlot);
+                    if (mover != null) mover.ForceMoveToSlot(freeSlot);
                     else other.SetOnSlot(freeSlot);
                 }
             }
@@ -58,10 +58,7 @@ namespace Com.Hapiga.CoffeeMoe.Element
             moveHandled = true;
             SpoolMoveToSlot.SuppressNextIndividualEvents(spoolA, spoolB);
             SpoolMoveToSlot.RaiseGroupMoved(spoolA, spoolB);
-
             Destroy(this);
         }
-
-
     }
 }

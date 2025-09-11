@@ -141,6 +141,10 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 {
                     Destroy(obj);
                 }
+                else if (obj.name.StartsWith("Pair_"))
+                {
+                    Destroy(obj);
+                }
                 else
                 {
                     Destroy(obj);
@@ -308,7 +312,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 else
                 {
                     var lkObj = Instantiate(lkPrefab, spool.transform);
-                    lkObj.transform.localPosition = new Vector3(0, 0, -0.3f);
+                    lkObj.transform.localPosition = new Vector3(0, 0.04f, -0.01f);
                     lkObj.name = $"Key_{pairId}_{spool.Row}_{spool.Col}";
                     lkObj.tag = "Key";
                     var km = lkObj.AddComponent<KeyMover>();
@@ -368,7 +372,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             if (pairPrefab == null) return;
 
             Vector3 mid = (a.transform.localPosition + b.transform.localPosition) / 2f;
-            mid.z = 0f;
+            mid.z = -0.01f;
             var pairObj = Instantiate(pairPrefab, transform);
             pairObj.transform.localPosition = mid;
             pairObj.name = $"Pair_{r1}_{c1}_{r2}_{c2}";

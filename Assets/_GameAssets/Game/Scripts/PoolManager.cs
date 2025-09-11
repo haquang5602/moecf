@@ -1,4 +1,5 @@
 ﻿using Com.Hapiga.CoffeeMoe.Data;
+using Com.Hapiga.CoffeeMoe.Fabric;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using Com.Hapiga.Scheherazade.Common.Singleton;
 using System.Collections.Generic;
@@ -38,6 +39,9 @@ namespace Com.Hapiga.CoffeeMoe.Common
 
             if (obj.TryGetComponent<Spool>(out var spool))
                 spool.ResetState();
+            if (obj.TryGetComponent<FabricRoll>(out var roll))
+                roll.ResetFabric();
+
 
             if (parent != null)
                 obj.transform.SetParent(parent, false);
@@ -55,13 +59,21 @@ namespace Com.Hapiga.CoffeeMoe.Common
                 obj.SetActive(false);
                 obj.transform.SetParent(transform, false);
                 obj.transform.localPosition = Vector3.zero;
+                if (obj.TryGetComponent<FabricRoll>(out var roll))
+                    obj.transform.localScale = Vector3.one;
+
                 return;
             }
 
             obj.SetActive(false);
             obj.transform.SetParent(transform, false);
             obj.transform.localPosition = Vector3.zero;
+
+            if (obj.TryGetComponent<FabricRoll>(out var roll2))
+                obj.transform.localScale = Vector3.one;
+
             pools[prefab].Enqueue(obj);
         }
+
     }
 }

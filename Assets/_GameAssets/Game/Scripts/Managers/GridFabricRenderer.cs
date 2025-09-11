@@ -36,9 +36,10 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         private void SpawnFabric(GameObject prefab, int fabricId, int row, int col, float cellSpacing, Vector3 offset, bool hidden)
         {
             if (prefab == null) return;
-            Vector3 pos = new Vector3(col * cellSpacing, row * cellSpacing, -1f) - offset;
+            Vector3 pos = new Vector3(col * cellSpacing, row * cellSpacing, 0f) - offset;
             GameObject fabric = PoolManager.Instance.Get(prefab, transform);
             fabric.transform.localPosition = pos;
+
             fabric.name = $"Fabric_{fabricId}_{row}_{col}";
             var roll = fabric.GetComponent<FabricRoll>();
             roll.SetRow(row);
@@ -66,8 +67,14 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
 
         private void ClearFabric()
         {
-            foreach (Transform child in transform)
+            var children = new Transform[transform.childCount];
+            for (int i = 0; i < transform.childCount; i++)
+                children[i] = transform.GetChild(i);
+
+            foreach (var child in children)
                 PoolManager.Instance.Return(child.gameObject);
         }
+
+
     }
 }
