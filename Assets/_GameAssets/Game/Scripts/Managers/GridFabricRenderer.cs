@@ -8,11 +8,20 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
     {
         public FabricDatabase fabricDB;
         public FabricFlowManager flowManager;
+        public GameObject sidePrefab;
+
+        private GameObject leftSideInstance;
+        private GameObject rightSideInstance;
+        private const float sideOffset = 1f;
+        private const float sidePrefabPY = 1.5f;
 
         public void RenderFabric(GridConfig config)
         {
             ClearFabric();
+            ClearSidePrefabs();
+
             if (config == null || config.layout == null) return;
+
             SetupFlowManager(config);
             Vector3 bottomCenterOffset = new Vector3((config.cols - 1) * config.cellSpacing / 2f, 0, 0);
 
@@ -31,6 +40,8 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                         SpawnFabric(fabricDB.GetPrefab(fabricId), fabricId, r, c, config.cellSpacing, bottomCenterOffset, false);
                 }
             }
+
+            RenderSidePrefabs(config, bottomCenterOffset);
         }
 
         private void SpawnFabric(GameObject prefab, int fabricId, int row, int col, float cellSpacing, Vector3 offset, bool hidden)
@@ -75,6 +86,29 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 PoolManager.Instance.Return(child.gameObject);
         }
 
+        private void RenderSidePrefabs(GridConfig config, Vector3 bottomCenterOffset)
+        {
+            if (sidePrefab == null || config.cols <= 0) return;
 
+            float totalWidth = (config.cols - 1) * config.cellSpacing;
+            Vector3 leftPos = new Vector3(-sideOffset - bottomCenterOffset.x, sidePrefabPY, 0f);
+            Vector3 rightPos = new Vector3(totalWidth + sideOffset - bottomCenterOffset.x, sidePrefabPY, 0f);
+
+            leftSideInstance = Instantiate(sidePrefab, transform);
+            leftSideInstance.transform.localPosition = leftPos;
+            leftSideInstance.name = "LeftSidePrefab";
+
+            rightSideInstance = Instantiate(sidePrefab, transform);
+            rightSideInstance.transform.localPosition = rightPos;
+            rightSideInstance.name = "RightSidePrefab";
+        }
+
+        private void ClearSidePrefabs()
+        {
+            if (leftSideInstance != null)
+                Destroy(leftSideInstance);
+            if (rightSideInstance != null)
+                Destroy(rightSideInstance);
+        }
     }
 }
