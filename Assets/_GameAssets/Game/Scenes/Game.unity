@@ -966,6 +966,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 632750844}
     - target: {fileID: 6932987931368120119, guid: c65f00d969b306140ba4acb6072713b1, type: 3}
+      propertyPath: spoolBlockTime
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6932987931368120119, guid: c65f00d969b306140ba4acb6072713b1, type: 3}
       propertyPath: FabricFlowManager
       value: 
       objectReference: {fileID: 0}
@@ -5757,7 +5761,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6252634385493187091, guid: 7c9c312ecce839a45ac3c7a74adc3ad6, type: 3}
       propertyPath: moveDuration
-      value: 0.5
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 6252634385493187091, guid: 7c9c312ecce839a45ac3c7a74adc3ad6, type: 3}
       propertyPath: leftExitPoint
@@ -5767,6 +5771,14 @@ PrefabInstance:
       propertyPath: rightExitPoint
       value: 
       objectReference: {fileID: 647918221}
+    - target: {fileID: 6252634385493187091, guid: 7c9c312ecce839a45ac3c7a74adc3ad6, type: 3}
+      propertyPath: shiftMoveSpeed
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6252634385493187091, guid: 7c9c312ecce839a45ac3c7a74adc3ad6, type: 3}
+      propertyPath: firstRollMoveSpeed
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 7462789441292221580, guid: 7c9c312ecce839a45ac3c7a74adc3ad6, type: 3}
       propertyPath: m_Name
       value: Fabrics

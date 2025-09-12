@@ -12,19 +12,19 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         [SerializeField] private FabricFlowManager fabricFlowManager;
         [SerializeField] private SpoolSlots spoolSlots;
         [SerializeField] private float loseDelay = 0.5f;
+        [SerializeField] private float spoolBlockTime = 0.5f;
 
         private float loseCheckTimer = -1f;
+        private Dictionary<int, float> spoolCooldowns = new Dictionary<int, float>();
 
         private void Update()
         {
-            // Xử lý các spool trên slot và kiểm tra điều kiện thua
             ProcessSpools();
             HandleLoseCheck();
         }
 
         private void ProcessSpools()
         {
-            // Xử lý từng spool trên slot, ghép với roll tương ứng và tiến hành chuyển unit
             if (fabricFlowManager == null || spoolSlots == null) return;
 
             var grouped = spoolSlots.GetSpoolsOnSlots()
@@ -33,83 +33,96 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
             foreach (var kv in grouped)
             {
+                int spoolID = kv.Key;
                 var firstSpool = kv.Value.FirstOrDefault();
                 if (firstSpool == null) continue;
 
-                if (firstSpool.IsProcessing) continue;
+                if (spoolCooldowns.TryGetValue(spoolID, out float blockTime) && Time.time < blockTime)
+                    continue;
 
-                var chosenFlow = FindMatchingFlow(firstSpool);
-                if (chosenFlow == null) continue;
+                if (firstSpool.RemainingFabric <= 0) continue;
 
-                ProcessSpoolWithFlow(firstSpool, chosenFlow);
+                var matchingFlows = FindAllMatchingFlows(firstSpool);
+                if (matchingFlows.Count == 0) continue;
+
+                if (matchingFlows.Count > firstSpool.RemainingFabric)
+                {
+                    spoolCooldowns[spoolID] = Time.time + spoolBlockTime;
+                }
+
+                ProcessSpoolWithFlows(firstSpool, matchingFlows);
             }
         }
 
-        private FabricFlowManager.FabricFlow FindMatchingFlow(Spool spool)
+        private List<FabricFlowManager.FabricFlow> FindAllMatchingFlows(Spool spool)
         {
-            // Tìm flow đầu tiên có roll khớp với spool
-            FabricFlowManager.FabricFlow chosenFlow = null;
+            var result = new List<FabricFlowManager.FabricFlow>();
             foreach (var flow in fabricFlowManager.flows)
             {
                 if (flow.rolls.Count == 0 || flow.rolls[0] == null) continue;
                 var firstRoll = flow.rolls[0];
                 if (firstRoll.IsRemoving) continue;
-                if (firstRoll.FabricID != spool.SpoolID) continue;
-                if (chosenFlow == null || flow.firstRollAppearTime < chosenFlow.firstRollAppearTime)
-                    chosenFlow = flow;
+                if (firstRoll.FabricID == spool.SpoolID)
+                    result.Add(flow);
             }
-            return chosenFlow;
+            return result.OrderBy(f => f.firstRollAppearTime).ToList();
         }
 
-        private void ProcessSpoolWithFlow(Spool spool, FabricFlowManager.FabricFlow flow)
+        private void ProcessSpoolWithFlows(Spool spool, List<FabricFlowManager.FabricFlow> flows)
         {
-            // Thực hiện chuyển unit giữa spool và roll, xử lý slot khi spool đầy
-            if (flow.rolls.Count == 0) return;
+            if (flows.Count == 0 || spool.RemainingFabric <= 0) return;
 
-            spool.IsProcessing = true;
-            FabricRoll firstRoll = flow.rolls[0];
-            if (firstRoll == null || firstRoll.IsRemoving)
+            int excess = flows.Count - spool.RemainingFabric;
+            if (excess > 0)
             {
-                spool.IsProcessing = false;
-                return;
+                for (int i = flows.Count - 1; i >= 0 && excess > 0; i--)
+                {
+                    flows.RemoveAt(i);
+                    excess--;
+                }
             }
 
-            var currentSlot = spool.CurrentSlot;
-            fabricFlowManager.RemoveFirstRollAnimatedToSlot(flow.flowId, currentSlot,
-                onRemoved: () =>
-                {
-                    spool.IsProcessing = false;
-                },
-                onArriveSlot: () =>
-                {
-                    spool.AddFabricUnits(1);
-                    firstRoll.RemoveUnits(1);
+            foreach (var flow in flows)
+            {
+                var firstRoll = flow.rolls[0];
+                if (firstRoll == null || firstRoll.IsRemoving) continue;
 
-                    if (spool.RemainingFabric <= 0 && currentSlot != null)
+                fabricFlowManager.RemoveFirstRollAnimatedToSlot(flow.flowId, spool.CurrentSlot,
+                    onArriveSlot: () =>
                     {
-                        var slotComponent = currentSlot.GetComponent<Slot>();
-                        if (slotComponent != null)
+                        if (spool.RemainingFabric > 0)
                         {
-                            slotComponent.UpdateUI(spool.CurrentFabric, spool.MaxFabric, () =>
+                            spool.AddFabricUnits(1);
+                            firstRoll.RemoveUnits(1);
+
+                            if (spool.RemainingFabric <= 0 && spool.CurrentSlot != null)
                             {
-                                spoolSlots.RemoveSpoolFromSlot(currentSlot);
-                            });
+                                var slotComponent = spool.CurrentSlot.GetComponent<Slot>();
+                                if (slotComponent != null)
+                                {
+                                    slotComponent.UpdateUI(spool.CurrentFabric, spool.MaxFabric, () =>
+                                    {
+                                        spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                                    });
+                                }
+                                else
+                                {
+                                    spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                                }
+                            }
                         }
-                        else
-                        {
-                            spoolSlots.RemoveSpoolFromSlot(currentSlot);
-                        }
-                    }
-                });
+                    });
+            }
         }
 
         private void HandleLoseCheck()
         {
-            // Kiểm tra điều kiện thua level và gọi LevelStateManager.LoseLevel nếu cần
             if (spoolSlots == null || fabricFlowManager == null) return;
+
             bool danger = !spoolSlots.HasFreeSlot() &&
                           !fabricFlowManager.IsAnimating &&
                           !HasAnyMatchingSpool();
+
             if (danger)
             {
                 if (loseCheckTimer < 0f)
@@ -128,7 +141,6 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private bool HasAnyMatchingSpool()
         {
-            // Kiểm tra có spool nào trên slot khớp với roll còn lại
             foreach (var spool in spoolSlots.GetSpoolsOnSlots())
             {
                 foreach (var flow in fabricFlowManager.flows)

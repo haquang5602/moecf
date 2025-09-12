@@ -21,26 +21,32 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
         }
 
         public List<FabricFlow> flows = new List<FabricFlow>();
-        public float moveDuration = 0.3f;
-        public float moveSpeed = 6f;
+        public float firstRollMoveSpeed = 8f;
+        public float shiftMoveSpeed = 6f;
         public float cellSpacing = 1f;
         public Transform leftExitPoint;
         public Transform rightExitPoint;
 
         public bool IsAnimating => flows.Any(f => f.rolls.Any(r => r != null && (r.IsMoving || r.IsRemoving)));
 
-        public void RemoveFirstRollAnimatedToSlot(int flowId, Transform targetSlot, Action onRemoved = null, Action onArriveSlot = null)
+        public void RemoveFirstRollAnimatedToSlot(
+            int flowId,
+            Transform targetSlot,
+            Action onRemoved = null,
+            Action onArriveSlot = null)
         {
-            // Xóa roll đầu tiên của flow với animation tới slot
             var flow = flows.Find(f => f.flowId == flowId);
             if (flow == null || flow.rolls.Count == 0 || flow.isRemovingFirstRoll) return;
 
             StartCoroutine(RemoveFirstRollRoutine(flow, targetSlot, onRemoved, onArriveSlot));
         }
 
-        private IEnumerator RemoveFirstRollRoutine(FabricFlow flow, Transform targetSlot, Action onRemoved, Action onArriveSlot)
+        private IEnumerator RemoveFirstRollRoutine(
+            FabricFlow flow,
+            Transform targetSlot,
+            Action onRemoved,
+            Action onArriveSlot)
         {
-            // Coroutine xử lý xóa roll đầu tiên và di chuyển animation
             if (flow.rolls.Count == 0) yield break;
 
             var firstRoll = flow.rolls[0];
@@ -49,20 +55,23 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             firstRoll.IsRemoving = true;
             flow.isRemovingFirstRoll = true;
 
+            flow.rolls.RemoveAt(0);
             ShiftRemainingRolls(flow);
 
             if (targetSlot != null)
             {
-                yield return MoveTo(firstRoll.transform, targetSlot.position + Vector3.up * (cellSpacing * 2f));
+                yield return MoveTo(firstRoll.transform, targetSlot.position + Vector3.up * (cellSpacing * 2f), firstRollMoveSpeed);
                 onArriveSlot?.Invoke();
                 yield return new WaitForSeconds(0.5f);
 
                 var exitPoint = GetExitPoint(targetSlot);
                 if (exitPoint != null)
-                    yield return MoveTo(firstRoll.transform, exitPoint.position);
+                    yield return MoveTo(firstRoll.transform, exitPoint.position, firstRollMoveSpeed);
             }
 
-            RemoveRollFromFlow(flow, firstRoll);
+            if (firstRoll != null)
+                PoolManager.Instance.Return(firstRoll.gameObject);
+
             FinalizeFlowState(flow);
 
             firstRoll.IsRemoving = false;
@@ -74,7 +83,6 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
         private void ShiftRemainingRolls(FabricFlow flow)
         {
-            // Di chuyển các roll còn lại xuống sau khi roll đầu tiên bị xóa
             for (int i = 0; i < flow.rolls.Count; i++)
             {
                 if (flow.rolls[i] != null)
@@ -82,13 +90,12 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             }
         }
 
-        private IEnumerator MoveTo(Transform obj, Vector3 target)
+        private IEnumerator MoveTo(Transform obj, Vector3 target, float speed)
         {
-            // Coroutine di chuyển object tới vị trí target với moveSpeed
             if (obj == null) yield break;
 
             float distance = Vector3.Distance(obj.position, target);
-            float duration = distance / moveSpeed;
+            float duration = distance / speed;
 
             yield return obj.DOMove(target, duration)
                 .SetEase(Ease.Linear)
@@ -97,21 +104,12 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
         private Transform GetExitPoint(Transform slot)
         {
-            // Lấy điểm exit dựa trên vị trí slot
             if (slot == null) return null;
             return slot.GetSiblingIndex() <= 2 ? leftExitPoint : rightExitPoint;
         }
 
-        private void RemoveRollFromFlow(FabricFlow flow, FabricRoll roll)
-        {
-            // Xóa roll khỏi flow và trả về pool
-            if (flow.rolls.Contains(roll)) flow.rolls.Remove(roll);
-            if (roll != null) PoolManager.Instance.Return(roll.gameObject);
-        }
-
         private void FinalizeFlowState(FabricFlow flow)
         {
-            // Cập nhật trạng thái cuối cùng của flow sau khi xóa roll
             if (flow.rolls.Count > 0 && flow.rolls[0] != null)
             {
                 flow.firstRollAppearTime = Time.time;
@@ -126,7 +124,6 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
         public void AddRoll(int flowId, FabricRoll roll)
         {
-            // Thêm roll vào flow, tạo flow mới nếu cần
             var flow = flows.Find(f => f.flowId == flowId);
             if (flow == null)
             {
@@ -141,7 +138,6 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
         public void RemoveRollAndShift(FabricRoll roll)
         {
-            // Xóa roll khỏi flow bất kỳ và shift các roll còn lại
             foreach (var flow in flows)
             {
                 int index = flow.rolls.IndexOf(roll);
@@ -163,20 +159,17 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
         public FabricRoll GetFirstRoll(int flowId)
         {
-            // Lấy roll đầu tiên của flow
             return flows.Find(f => f.flowId == flowId)?.rolls.FirstOrDefault();
         }
 
         public float GetFlowXPosition(int flowId, int totalCols)
         {
-            // Tính vị trí X của flow dựa trên tổng số cột
             float half = (totalCols - 1) * cellSpacing / 2f;
             return flowId * cellSpacing - half;
         }
 
         private IEnumerator MoveDown(Transform rollTransform)
         {
-            // Coroutine di chuyển roll xuống 1 ô
             if (rollTransform == null) yield break;
 
             var roll = rollTransform.GetComponent<FabricRoll>();
@@ -187,7 +180,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
             Vector3 end = rollTransform.position + Vector3.down * cellSpacing;
             float distance = Vector3.Distance(rollTransform.position, end);
-            float duration = distance / moveSpeed;
+            float duration = distance / shiftMoveSpeed;
 
             yield return rollTransform.DOMove(end, duration)
                 .SetEase(Ease.Linear)
@@ -203,13 +196,11 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
         public void ExtractFirstRollToNewFlowAnimated(int flowId, int newFlowId, Vector3 targetPos)
         {
-            // Di chuyển roll đầu tiên sang flow khác với animation
             StartCoroutine(ExtractFirstRollRoutine(flowId, newFlowId, targetPos));
         }
 
         private IEnumerator ExtractFirstRollRoutine(int flowId, int newFlowId, Vector3 targetLocalPos)
         {
-            // Coroutine xử lý di chuyển roll đầu tiên sang flow mới
             var flow = flows.Find(f => f.flowId == flowId);
             if (flow == null || flow.rolls.Count == 0) yield break;
 
@@ -227,7 +218,11 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             }
 
             targetLocalPos.y = 0f;
-            yield return firstRoll.transform.DOLocalMove(targetLocalPos, moveDuration)
+
+            float distance = Vector3.Distance(firstRoll.transform.localPosition, targetLocalPos);
+            float duration = distance / shiftMoveSpeed;
+
+            yield return firstRoll.transform.DOLocalMove(targetLocalPos, duration)
                 .SetEase(Ease.OutQuad)
                 .WaitForCompletion();
 
