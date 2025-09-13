@@ -337,6 +337,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Coc_Bi_An
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 256bcc8b592e4f841b60871f60f33f74, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -418,7 +422,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 86a69e420931c60449baeceae7a1ef3d, type: 3}
       propertyPath: m_Layer
-      value: 16
+      value: 26
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

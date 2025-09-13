@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74edd37dee441c0478b3874690688220, type: 3}
+  m_Name: SpoolFillSpriteDatabase
+  m_EditorClassIdentifier: 
+  entries:
+  - id: 1
+    sprite: {fileID: 21300000, guid: e3f4808d6a127cf4aaac9524d9cd44ea, type: 3}
+  - id: 2
+    sprite: {fileID: 21300000, guid: 35f19b20a37a7554ca1a01b995ca5076, type: 3}
+  - id: 3
+    sprite: {fileID: 21300000, guid: 864273afa18c25241a2524ed2d5a37c8, type: 3}
+  - id: 4
+    sprite: {fileID: 21300000, guid: 333ccfe84a1c8f643bba1dbd6b7d5a64, type: 3}
+  - id: 5
+    sprite: {fileID: 21300000, guid: 19873f4fb6f19a744a7d58c638042611, type: 3}
+  - id: 6
+    sprite: {fileID: 21300000, guid: ff90f2ff063d76a419910ec307792ed8, type: 3}
+  - id: 7
+    sprite: {fileID: 21300000, guid: 3e99364829159384bac355c5ee236677, type: 3}
+  - id: 8
+    sprite: {fileID: 21300000, guid: fe6bb4142d17ef847bdb1cda3812892f, type: 3}
+  - id: 9
+    sprite: {fileID: 21300000, guid: 784ae8486f510dd419c92842fc7cf5d6, type: 3}

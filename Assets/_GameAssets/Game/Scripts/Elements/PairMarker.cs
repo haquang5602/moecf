@@ -1,4 +1,5 @@
 ﻿using Com.Hapiga.CoffeeMoe.Manager;
+using Com.Hapiga.CoffeeMoe.Renderers;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using UnityEngine;
 
@@ -35,7 +36,6 @@ namespace Com.Hapiga.CoffeeMoe.Element
 
         private void OnSpoolMoved(Spool moved)
         {
-            // Xử lý logic khi một spool trong cặp di chuyển
             if (moveHandled) return;
             if (moved != spoolA && moved != spoolB) return;
 
@@ -50,14 +50,23 @@ namespace Com.Hapiga.CoffeeMoe.Element
             if (pairObj != null) Destroy(pairObj);
 
             Spool other = moved == spoolA ? spoolB : spoolA;
+
             if (other != null && !other.IsOnSlot)
             {
                 var slots = GameManager.Instance.spoolSlots;
                 if (slots != null && slots.TryGetFreeSlot(out Transform freeSlot))
                 {
                     var mover = other.GetComponent<SpoolMoveToSlot>();
-                    if (mover != null) mover.ForceMoveToSlot(freeSlot);
-                    else other.SetOnSlot(freeSlot);
+                    if (mover != null)
+                    {
+                        GridObjectRenderer.Instance.NotifyCellEmpty(other.Row, other.Col); 
+                        mover.ForceMoveToSlot(freeSlot);
+                    }
+                    else
+                    {
+                        GridObjectRenderer.Instance.NotifyCellEmpty(other.Row, other.Col);
+                        other.SetOnSlot(freeSlot);
+                    }
                 }
             }
 
@@ -66,5 +75,6 @@ namespace Com.Hapiga.CoffeeMoe.Element
             SpoolMoveToSlot.RaiseGroupMoved(spoolA, spoolB);
             Destroy(this);
         }
+
     }
 }

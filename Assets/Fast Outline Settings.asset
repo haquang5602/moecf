@@ -29,7 +29,7 @@ MonoBehaviour:
   gpuInstancing: 0
   extrusionMethod: 4
   scaling: 0
-  width: 3.5
+  width: 5
   minWidth: 0
   scaleWithResolution: 0
   referenceResolution: 0
@@ -58,14 +58,14 @@ MonoBehaviour:
   renderQueue: 0
   occlusion: 2
   maskingStrategy: 0
-  color: {r: 0.3764706, g: 0, b: 0.0627451, a: 1}
+  color: {r: 0.5924529, g: 0, b: 0.098742336, a: 1}
   enableOcclusion: 0
   occludedColor: {r: 1, g: 0, b: 0, a: 1}
   blendMode: 0
   gpuInstancing: 0
   extrusionMethod: 4
   scaling: 0
-  width: 3.5
+  width: 5
   minWidth: 0
   scaleWithResolution: 0
   referenceResolution: 0
@@ -101,7 +101,79 @@ MonoBehaviour:
   gpuInstancing: 0
   extrusionMethod: 4
   scaling: 0
-  width: 2.5
+  width: 5
+  minWidth: 0
+  scaleWithResolution: 0
+  referenceResolution: 0
+  customResolution: 0
+  materialType: 0
+  customMaterial: {fileID: 0}
+--- !u!114 &-7568037228202130479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4c5d02108346159439f7dd5b886a16, type: 3}
+  m_Name: Outline
+  m_EditorClassIdentifier: 
+  material: {fileID: 0}
+  materialInstanced: {fileID: 0}
+  isActive: 1
+  RenderingLayer: 1
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 268435456
+  renderQueue: 0
+  occlusion: 2
+  maskingStrategy: 0
+  color: {r: 0.015686275, g: 0.3764706, b: 0, a: 1}
+  enableOcclusion: 0
+  occludedColor: {r: 1, g: 0, b: 0, a: 1}
+  blendMode: 0
+  gpuInstancing: 0
+  extrusionMethod: 4
+  scaling: 0
+  width: 3
+  minWidth: 0
+  scaleWithResolution: 0
+  referenceResolution: 0
+  customResolution: 0
+  materialType: 0
+  customMaterial: {fileID: 0}
+--- !u!114 &-4305548059830541440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4c5d02108346159439f7dd5b886a16, type: 3}
+  m_Name: Outline
+  m_EditorClassIdentifier: 
+  material: {fileID: 0}
+  materialInstanced: {fileID: 0}
+  isActive: 1
+  RenderingLayer: 1
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 33554432
+  renderQueue: 0
+  occlusion: 2
+  maskingStrategy: 0
+  color: {r: 0, g: 0.11764706, b: 0.48235294, a: 1}
+  enableOcclusion: 0
+  occludedColor: {r: 1, g: 0, b: 0, a: 1}
+  blendMode: 0
+  gpuInstancing: 0
+  extrusionMethod: 4
+  scaling: 0
+  width: 3
   minWidth: 0
   scaleWithResolution: 0
   referenceResolution: 0
@@ -137,7 +209,43 @@ MonoBehaviour:
   gpuInstancing: 0
   extrusionMethod: 4
   scaling: 0
-  width: 100
+  width: 5
+  minWidth: 0
+  scaleWithResolution: 0
+  referenceResolution: 0
+  customResolution: 0
+  materialType: 0
+  customMaterial: {fileID: 0}
+--- !u!114 &-2958745383918243312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4c5d02108346159439f7dd5b886a16, type: 3}
+  m_Name: Outline
+  m_EditorClassIdentifier: 
+  material: {fileID: 0}
+  materialInstanced: {fileID: 0}
+  isActive: 1
+  RenderingLayer: 1
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 536870912
+  renderQueue: 0
+  occlusion: 2
+  maskingStrategy: 0
+  color: {r: 0.54901963, g: 0.07058824, b: 0, a: 1}
+  enableOcclusion: 0
+  occludedColor: {r: 1, g: 0, b: 0, a: 1}
+  blendMode: 0
+  gpuInstancing: 0
+  extrusionMethod: 4
+  scaling: 0
+  width: 3
   minWidth: 0
   scaleWithResolution: 0
   referenceResolution: 0
@@ -173,7 +281,7 @@ MonoBehaviour:
   gpuInstancing: 0
   extrusionMethod: 4
   scaling: 0
-  width: 3.5
+  width: 5
   minWidth: 0
   scaleWithResolution: 0
   referenceResolution: 0
@@ -209,7 +317,7 @@ MonoBehaviour:
   gpuInstancing: 0
   extrusionMethod: 4
   scaling: 0
-  width: 3.5
+  width: 5
   minWidth: 0
   scaleWithResolution: 0
   referenceResolution: 0
@@ -241,6 +349,15 @@ MonoBehaviour:
   - {fileID: 2552085910243436560}
   - {fileID: -7805321149278258038}
   - {fileID: -654503122521064161}
+  - {fileID: -4305548059830541440}
+  - {fileID: 2351502925410371890}
+  - {fileID: 2499535701093185601}
+  - {fileID: 8311334005771780981}
+  - {fileID: -2958745383918243312}
+  - {fileID: 7087195077325101747}
+  - {fileID: -7568037228202130479}
+  - {fileID: 3969148590003557406}
+  - {fileID: 1050176969774994609}
 --- !u!114 &846497612591722635
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -270,7 +387,43 @@ MonoBehaviour:
   gpuInstancing: 0
   extrusionMethod: 4
   scaling: 0
-  width: 3.5
+  width: 5
+  minWidth: 0
+  scaleWithResolution: 0
+  referenceResolution: 0
+  customResolution: 0
+  materialType: 0
+  customMaterial: {fileID: 0}
+--- !u!114 &1050176969774994609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4c5d02108346159439f7dd5b886a16, type: 3}
+  m_Name: Outline
+  m_EditorClassIdentifier: 
+  material: {fileID: 0}
+  materialInstanced: {fileID: 0}
+  isActive: 1
+  RenderingLayer: 1
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 134217728
+  renderQueue: 0
+  occlusion: 2
+  maskingStrategy: 0
+  color: {r: 0, g: 0.1764706, b: 0.3764706, a: 1}
+  enableOcclusion: 0
+  occludedColor: {r: 1, g: 0, b: 0, a: 1}
+  blendMode: 0
+  gpuInstancing: 0
+  extrusionMethod: 4
+  scaling: 0
+  width: 3
   minWidth: 0
   scaleWithResolution: 0
   referenceResolution: 0
@@ -306,7 +459,79 @@ MonoBehaviour:
   gpuInstancing: 0
   extrusionMethod: 4
   scaling: 0
-  width: 3.5
+  width: 5
+  minWidth: 0
+  scaleWithResolution: 0
+  referenceResolution: 0
+  customResolution: 0
+  materialType: 0
+  customMaterial: {fileID: 0}
+--- !u!114 &2351502925410371890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4c5d02108346159439f7dd5b886a16, type: 3}
+  m_Name: Outline
+  m_EditorClassIdentifier: 
+  material: {fileID: 0}
+  materialInstanced: {fileID: 0}
+  isActive: 1
+  RenderingLayer: 1
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 1073741824
+  renderQueue: 0
+  occlusion: 2
+  maskingStrategy: 0
+  color: {r: 0.5921569, g: 0, b: 0.09803922, a: 1}
+  enableOcclusion: 0
+  occludedColor: {r: 1, g: 0, b: 0, a: 1}
+  blendMode: 0
+  gpuInstancing: 0
+  extrusionMethod: 4
+  scaling: 0
+  width: 3
+  minWidth: 0
+  scaleWithResolution: 0
+  referenceResolution: 0
+  customResolution: 0
+  materialType: 0
+  customMaterial: {fileID: 0}
+--- !u!114 &2499535701093185601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4c5d02108346159439f7dd5b886a16, type: 3}
+  m_Name: Outline
+  m_EditorClassIdentifier: 
+  material: {fileID: 0}
+  materialInstanced: {fileID: 0}
+  isActive: 1
+  RenderingLayer: 1
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 16384
+  renderQueue: 0
+  occlusion: 2
+  maskingStrategy: 0
+  color: {r: 0.41960785, g: 0.35686275, b: 0, a: 1}
+  enableOcclusion: 0
+  occludedColor: {r: 1, g: 0, b: 0, a: 1}
+  blendMode: 0
+  gpuInstancing: 0
+  extrusionMethod: 4
+  scaling: 0
+  width: 3
   minWidth: 0
   scaleWithResolution: 0
   referenceResolution: 0
@@ -342,7 +567,43 @@ MonoBehaviour:
   gpuInstancing: 0
   extrusionMethod: 4
   scaling: 0
-  width: 3.5
+  width: 5
+  minWidth: 0
+  scaleWithResolution: 0
+  referenceResolution: 0
+  customResolution: 0
+  materialType: 0
+  customMaterial: {fileID: 0}
+--- !u!114 &3969148590003557406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4c5d02108346159439f7dd5b886a16, type: 3}
+  m_Name: Outline
+  m_EditorClassIdentifier: 
+  material: {fileID: 0}
+  materialInstanced: {fileID: 0}
+  isActive: 1
+  RenderingLayer: 1
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 8192
+  renderQueue: 0
+  occlusion: 2
+  maskingStrategy: 0
+  color: {r: 0.5372549, g: 0.007843138, b: 0, a: 1}
+  enableOcclusion: 0
+  occludedColor: {r: 1, g: 0, b: 0, a: 1}
+  blendMode: 0
+  gpuInstancing: 0
+  extrusionMethod: 4
+  scaling: 0
+  width: 3
   minWidth: 0
   scaleWithResolution: 0
   referenceResolution: 0
@@ -378,7 +639,79 @@ MonoBehaviour:
   gpuInstancing: 0
   extrusionMethod: 4
   scaling: 0
-  width: 3.5
+  width: 5
+  minWidth: 0
+  scaleWithResolution: 0
+  referenceResolution: 0
+  customResolution: 0
+  materialType: 0
+  customMaterial: {fileID: 0}
+--- !u!114 &7087195077325101747
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4c5d02108346159439f7dd5b886a16, type: 3}
+  m_Name: Outline
+  m_EditorClassIdentifier: 
+  material: {fileID: 0}
+  materialInstanced: {fileID: 0}
+  isActive: 1
+  RenderingLayer: 1
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 2147483648
+  renderQueue: 0
+  occlusion: 2
+  maskingStrategy: 0
+  color: {r: 0.29411766, g: 0.003921569, b: 0.6313726, a: 1}
+  enableOcclusion: 0
+  occludedColor: {r: 1, g: 0, b: 0, a: 1}
+  blendMode: 0
+  gpuInstancing: 0
+  extrusionMethod: 4
+  scaling: 0
+  width: 3
+  minWidth: 0
+  scaleWithResolution: 0
+  referenceResolution: 0
+  customResolution: 0
+  materialType: 0
+  customMaterial: {fileID: 0}
+--- !u!114 &8311334005771780981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd4c5d02108346159439f7dd5b886a16, type: 3}
+  m_Name: Outline
+  m_EditorClassIdentifier: 
+  material: {fileID: 0}
+  materialInstanced: {fileID: 0}
+  isActive: 1
+  RenderingLayer: 1
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 67108864
+  renderQueue: 0
+  occlusion: 2
+  maskingStrategy: 0
+  color: {r: 0.54901963, g: 0.07058824, b: 0, a: 1}
+  enableOcclusion: 0
+  occludedColor: {r: 1, g: 0, b: 0, a: 1}
+  blendMode: 0
+  gpuInstancing: 0
+  extrusionMethod: 4
+  scaling: 0
+  width: 3
   minWidth: 0
   scaleWithResolution: 0
   referenceResolution: 0
