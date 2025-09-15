@@ -36,7 +36,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         public void AssignSlot(Transform transform, SpoolMoveToSlot spool)
         {
             Slot slot = FindSlot(transform);
-            slot?.ForceAssign(spool);
+            //slot?.ForceAssign(spool);
             var s = spool.GetComponent<Spool>();
             if (s != null) s.ArrivalTime = Time.time;
         }

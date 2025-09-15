@@ -52,11 +52,11 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 }
 
                 var captured = currentSpool;
-                fabricHandler = (c, m) =>
-                {
-                    if (currentSpool == captured)
-                        UpdateUI(c, m);
-                };
+                //fabricHandler = (c, m) =>
+                //{
+                //    if (currentSpool == captured) 
+                //        UpdateUI(c, m);
+                //};
 
                 currentSpool.OnFabricChanged += fabricHandler;
 
@@ -110,6 +110,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
         public void UpdateUI(int current, int max, System.Action onComplete = null)
         {
+            //Debug.Log(current);
             if (max <= 0 || fillImage == null) return;
 
             float targetFill = (float)(max - current) / max;

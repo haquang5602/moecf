@@ -89,25 +89,36 @@ namespace Com.Hapiga.CoffeeMoe.Manager
                     spool.AddFabricUnits(1);
                     firstRoll.RemoveUnits(1);
 
+                    // Nếu spool đã hết vải thì chỉ remove spool, không update UI ở đây nữa
                     if (spool.RemainingFabric <= 0 && spool.CurrentSlot != null)
                     {
-                        var slotComponent = spool.CurrentSlot.GetComponent<Slot>();
+                        //spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                    }
+                }
+
+                // Gọi RemoveFirstRollAnimatedToSlot với callback onArriveSlot để update UI
+                fabricFlowManager.RemoveFirstRollAnimatedToSlot(
+                    flow.flowId,
+                    spool.CurrentSlot,
+                    null,
+                    null,
+                    () =>
+                    {
+                        var slotComponent = spool.CurrentSlot?.GetComponent<Slot>();
                         if (slotComponent != null)
                         {
                             slotComponent.UpdateUI(spool.CurrentFabric, spool.MaxFabric, () =>
                             {
-                                spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                                if (spool.CurrentFabric == spool.MaxFabric)
+                                {
+                                    spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                                } 
                             });
                         }
-                        else
-                        {
-                            spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
-                        }
-                    }
-                }
-                fabricFlowManager.RemoveFirstRollAnimatedToSlot(flow.flowId, spool.CurrentSlot);
+                    });
             }
         }
+
 
         private void HandleLoseCheck()
         {
