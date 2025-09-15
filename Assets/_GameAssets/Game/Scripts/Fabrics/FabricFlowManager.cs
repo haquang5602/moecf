@@ -40,7 +40,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             if (flow == null || flow.rolls.Count == 0 || flow.isRemovingFirstRoll) return;
 
             flow.isRemovingFirstRoll = true;
-            float delay = delaySeconds ?? (1f / shiftMoveSpeed);
+            float delay = delaySeconds ?? (1f / shiftMoveSpeed + 0.1f);
 
             StartCoroutine(RemoveFirstRollRoutine(flow, targetSlot, onArriveSlot));
             StartCoroutine(DelayedFinalizeFlow(flow, delay, onRemoved));
