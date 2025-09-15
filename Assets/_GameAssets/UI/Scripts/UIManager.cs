@@ -1,5 +1,7 @@
 using Com.Hapiga.CoffeeMoe.Manager;
 using Hapiga.UI;
+using System.Collections;
+using UnityEngine;
 
 public class UIManager : UIManagerSingleton<UIManager>
 {
@@ -14,6 +16,8 @@ public class UIManager : UIManagerSingleton<UIManager>
     public UIWingame UIWingame;
     public UINewElement UINewElement;
     public UILifeCoin UILifeCoin;
+
+    [SerializeField] private float winUIDelay = 1f;
 
     private void Start()
     {
@@ -35,6 +39,12 @@ public class UIManager : UIManagerSingleton<UIManager>
 
     private void ShowWinUI()
     {
+        StartCoroutine(DoShowWinUI());
+    }
+
+    private IEnumerator DoShowWinUI()
+    {
+        yield return new WaitForSeconds(winUIDelay);
         UIWingame.ShowUI();
 
         int currentLevel = SaveManager.LoadLevel();

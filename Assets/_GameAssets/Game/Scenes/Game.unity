@@ -429,7 +429,7 @@ MonoBehaviour:
   fillImage: {fileID: 676000657}
   progressText: {fileID: 1230249909}
   uiShowDelay: 0.2
-  tweenDuration: 0.3
+  tweenDuration: 0.5
   spoolFillDatabase: {fileID: 11400000, guid: 4f22116a0d4e0e84694d0ffafbf5dca8, type: 2}
 --- !u!61 &164708398
 BoxCollider2D:
@@ -2563,7 +2563,7 @@ MonoBehaviour:
   fillImage: {fileID: 656867157}
   progressText: {fileID: 871721808}
   uiShowDelay: 0.2
-  tweenDuration: 0.3
+  tweenDuration: 0.5
   spoolFillDatabase: {fileID: 11400000, guid: 4f22116a0d4e0e84694d0ffafbf5dca8, type: 2}
 --- !u!4 &886502139 stripped
 Transform:
@@ -3010,7 +3010,7 @@ MonoBehaviour:
   fillImage: {fileID: 218972476}
   progressText: {fileID: 1965369559}
   uiShowDelay: 0.2
-  tweenDuration: 0.3
+  tweenDuration: 0.5
   spoolFillDatabase: {fileID: 11400000, guid: 4f22116a0d4e0e84694d0ffafbf5dca8, type: 2}
 --- !u!61 &970926870
 BoxCollider2D:
@@ -3725,7 +3725,7 @@ MonoBehaviour:
   fillImage: {fileID: 1942662787}
   progressText: {fileID: 1352327762}
   uiShowDelay: 0.2
-  tweenDuration: 0.3
+  tweenDuration: 0.5
   spoolFillDatabase: {fileID: 11400000, guid: 4f22116a0d4e0e84694d0ffafbf5dca8, type: 2}
 --- !u!61 &1396521624
 BoxCollider2D:
@@ -3875,7 +3875,7 @@ MonoBehaviour:
   fillImage: {fileID: 2106439394}
   progressText: {fileID: 1589422469}
   uiShowDelay: 0.2
-  tweenDuration: 0.3
+  tweenDuration: 0.5
   spoolFillDatabase: {fileID: 11400000, guid: 4f22116a0d4e0e84694d0ffafbf5dca8, type: 2}
 --- !u!61 &1509853405
 BoxCollider2D:
@@ -4193,6 +4193,10 @@ PrefabInstance:
     - target: {fileID: 7070818932258608567, guid: c1ac1dd0ae5bb7445bcc691a233744e2, type: 3}
       propertyPath: boosters.Array.size
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7392992841288256724, guid: c1ac1dd0ae5bb7445bcc691a233744e2, type: 3}
+      propertyPath: winUIDelay
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7637244092738894107, guid: c1ac1dd0ae5bb7445bcc691a233744e2, type: 3}
       propertyPath: m_Pivot.x
@@ -5243,7 +5247,7 @@ MonoBehaviour:
   fillImage: {fileID: 514093440}
   progressText: {fileID: 1987578903}
   uiShowDelay: 0.2
-  tweenDuration: 0.3
+  tweenDuration: 0.5
   spoolFillDatabase: {fileID: 11400000, guid: 4f22116a0d4e0e84694d0ffafbf5dca8, type: 2}
 --- !u!61 &1924513297
 BoxCollider2D:

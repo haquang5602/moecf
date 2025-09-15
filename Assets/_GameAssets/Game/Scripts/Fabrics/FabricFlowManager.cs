@@ -90,7 +90,9 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             onRemoved?.Invoke();
 
             if (flows.Count == 0)
+            {
                 LevelStateManager.Instance?.WinLevel();
+            }
         }
 
         private void ShiftRemainingRolls(FabricFlow flow)
