@@ -51,8 +51,8 @@ TagManager:
   - WaterBall
   - Ground
   - Sinkable
-  - MrPurple
-  - Player
+  - Lock
+  - Hidden
   - RedDow
   - WhiteDow
   - Blue

@@ -18,6 +18,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         public void RenderFabric(GridConfig config)
         {
             // Render toàn bộ fabric dựa trên GridConfig
+            flowManager.ResetFlows();
             ClearFabric();
             ClearSidePrefabs();
 

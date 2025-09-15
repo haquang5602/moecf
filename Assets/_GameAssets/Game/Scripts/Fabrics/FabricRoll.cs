@@ -106,6 +106,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
             SetHiddenState(false);
             SetRow(-1);
             SetCol(-1);
+            IsRemoving = false;
         }
     }
 }

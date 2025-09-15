@@ -1,5 +1,4 @@
-﻿using Com.Hapiga.CoffeeMoe.Common;
-using Com.Hapiga.CoffeeMoe.Fabric;
+﻿using Com.Hapiga.CoffeeMoe.Fabric;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,14 +18,12 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private void Update()
         {
-            // Xử lý spools và kiểm tra thua mỗi frame
             ProcessSpools();
             HandleLoseCheck();
         }
 
         private void ProcessSpools()
         {
-            // Kiểm tra và xử lý các spool trên slot với flows phù hợp
             if (fabricFlowManager == null || spoolSlots == null) return;
 
             var grouped = spoolSlots.GetSpoolsOnSlots()
@@ -48,9 +45,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
                 if (matchingFlows.Count == 0) continue;
 
                 if (matchingFlows.Count > firstSpool.RemainingFabric)
-                {
                     spoolCooldowns[spoolID] = Time.time + spoolBlockTime;
-                }
 
                 ProcessSpoolWithFlows(firstSpool, matchingFlows);
             }
@@ -58,7 +53,6 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private List<FabricFlowManager.FabricFlow> FindAllMatchingFlows(Spool spool)
         {
-            // Lấy tất cả flows có FabricID khớp với spool
             var result = new List<FabricFlowManager.FabricFlow>();
             foreach (var flow in fabricFlowManager.flows)
             {
@@ -73,7 +67,6 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private void ProcessSpoolWithFlows(Spool spool, List<FabricFlowManager.FabricFlow> flows)
         {
-            // Trừ fabric từ flows và cập nhật UI khi spool đầy
             if (flows.Count == 0 || spool.RemainingFabric <= 0) return;
 
             int excess = flows.Count - spool.RemainingFabric;
@@ -91,37 +84,33 @@ namespace Com.Hapiga.CoffeeMoe.Manager
                 var firstRoll = flow.rolls[0];
                 if (firstRoll == null || firstRoll.IsRemoving) continue;
 
-                fabricFlowManager.RemoveFirstRollAnimatedToSlot(flow.flowId, spool.CurrentSlot,
-                    onArriveSlot: () =>
-                    {
-                        if (spool.RemainingFabric > 0)
-                        {
-                            spool.AddFabricUnits(1);
-                            firstRoll.RemoveUnits(1);
+                if (spool.RemainingFabric > 0)
+                {
+                    spool.AddFabricUnits(1);
+                    firstRoll.RemoveUnits(1);
 
-                            if (spool.RemainingFabric <= 0 && spool.CurrentSlot != null)
+                    if (spool.RemainingFabric <= 0 && spool.CurrentSlot != null)
+                    {
+                        var slotComponent = spool.CurrentSlot.GetComponent<Slot>();
+                        if (slotComponent != null)
+                        {
+                            slotComponent.UpdateUI(spool.CurrentFabric, spool.MaxFabric, () =>
                             {
-                                var slotComponent = spool.CurrentSlot.GetComponent<Slot>();
-                                if (slotComponent != null)
-                                {
-                                    slotComponent.UpdateUI(spool.CurrentFabric, spool.MaxFabric, () =>
-                                    {
-                                        spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
-                                    });
-                                }
-                                else
-                                {
-                                    spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
-                                }
-                            }
+                                spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                            });
                         }
-                    });
+                        else
+                        {
+                            spoolSlots.RemoveSpoolFromSlot(spool.CurrentSlot);
+                        }
+                    }
+                }
+                fabricFlowManager.RemoveFirstRollAnimatedToSlot(flow.flowId, spool.CurrentSlot);
             }
         }
 
         private void HandleLoseCheck()
         {
-            // Kiểm tra điều kiện thua và gọi LoseLevel nếu cần
             if (spoolSlots == null || fabricFlowManager == null) return;
 
             bool danger = !spoolSlots.HasFreeSlot() &&
@@ -146,7 +135,6 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         private bool HasAnyMatchingSpool()
         {
-            // Kiểm tra spool nào còn khớp với flows không
             foreach (var spool in spoolSlots.GetSpoolsOnSlots())
             {
                 foreach (var flow in fabricFlowManager.flows)
