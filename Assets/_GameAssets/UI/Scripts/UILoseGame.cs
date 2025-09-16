@@ -37,7 +37,7 @@ public class UILoseGame : Hapiga.UI.BaseUI
             //TODO: Try again
 
            GameManager.Instance.spoolSlots.ClearAllSlots();
-            int currentLevel = SaveManager.LoadLevel();
+            int currentLevel = GameManager.Instance.userData.Level;
             LevelStateManager.Instance.StartLevel(currentLevel);
             CloseUI();
         }

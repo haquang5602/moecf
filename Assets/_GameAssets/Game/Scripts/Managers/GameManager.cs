@@ -1,4 +1,4 @@
-using Com.Hapiga.CoffeeMoe.Renderers;
+﻿using Com.Hapiga.CoffeeMoe.Renderers;
 using Com.Hapiga.Scheherazade.Common.Singleton;
 using Google.Play.Common.LoadingScreen;
 using UnityEngine;
@@ -13,24 +13,39 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         public GridFabricRenderer gridFabricRenderer;
         public SpoolSlots spoolSlots;
         public BoosterController boosterController;
-        public UserData userData;
-        private void Start()
-        {
-            Initialize();
-            //LevelStateManager.Instance.StartLevel(30);
-            //LevelManager.Instance.Initialize();
 
-            //UILoadingScreen.StartUILoading();
+        public UserData userData;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            Initialize();
+            LoadData();
         }
+
+
         private void LoadData()
         {
             userData = UserData.LoadData();
+            UserData.OnLevelChanged += level => Debug.Log("Level changed: " + level);
+            UserData.OnCoinChanged += coin => Debug.Log("Coin changed: " + coin);
         }
+
+        private void SaveData()
+        {
+            if (userData != null)
+            {
+                UserData.SaveData(userData);
+            }
+        }
+
         protected override void OnDestroy()
         {
+            SaveData();
             Shutdown();
             base.OnDestroy();
         }
+
         public void Initialize()
         {
             Application.targetFrameRate = 61;
@@ -38,8 +53,16 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 
         public void Shutdown()
         {
-            // cleanup if needed
         }
 
+        public void AddCoin(int amount)
+        {
+            userData.SetCoin(userData.Coin + amount);
+        }
+
+        public void NextLevel()
+        {
+            userData.SetLevel(userData.Level + 1);
+        }
     }
 }

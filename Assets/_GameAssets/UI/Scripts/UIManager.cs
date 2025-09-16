@@ -47,10 +47,11 @@ public class UIManager : UIManagerSingleton<UIManager>
         yield return new WaitForSeconds(winUIDelay);
         UIWingame.ShowUI();
 
-        int currentLevel = SaveManager.LoadLevel();
+        int currentLevel = GameManager.Instance.userData.Level;
         int nextLevel = currentLevel + 1;
-        SaveManager.SaveLevel(nextLevel);
+        GameManager.Instance.userData.SetLevel(nextLevel);
     }
+
 
     private void ShowLoseUI()
     {

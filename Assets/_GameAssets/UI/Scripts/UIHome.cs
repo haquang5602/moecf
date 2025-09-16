@@ -12,12 +12,12 @@ public class UIHome : Hapiga.UI.BaseUI
 
     private void OnEnable()
     {
-        SaveManager.OnLevelChanged += UpdateCurrentLevelText;
+        UserData.OnLevelChanged += UpdateCurrentLevelText;
     }
 
     private void OnDisable()
     {
-        SaveManager.OnLevelChanged -= UpdateCurrentLevelText;
+        UserData.OnLevelChanged -= UpdateCurrentLevelText;
     }
 
     private void Start()
@@ -31,7 +31,7 @@ public class UIHome : Hapiga.UI.BaseUI
         btnQuest.onClick.AddListener(ShowUIQuest);
         btnPlay.onClick.AddListener(PlayGame);
 
-        UpdateCurrentLevelText();
+        UpdateCurrentLevelText(GameManager.Instance.userData.Level);
     }
 
     private void OpenUISetting()
@@ -41,7 +41,6 @@ public class UIHome : Hapiga.UI.BaseUI
 
     private void ShowUIProfile()
     {
-        //TODO: Show Profile
     }
 
     private void ShowUIlife()
@@ -51,20 +50,18 @@ public class UIHome : Hapiga.UI.BaseUI
 
     private void ShowCoinShop()
     {
-        //TODO: show coin shop
     }
+
     private void ShowUIShop()
     {
-        //TODO: show shop
     }
+
     private void ShowUIHome()
     {
-        //TODO: ShowUIhome
     }
 
     private void ShowUIQuest()
     {
-        //TODO: showUIquest
     }
 
     private void PlayGame()
@@ -72,7 +69,7 @@ public class UIHome : Hapiga.UI.BaseUI
         CloseUI();
         UIManager.Instance.UIIngame.Show();
 
-        int currentLevel = SaveManager.LoadLevel();
+        int currentLevel = GameManager.Instance.userData.Level;
         LevelStateManager.Instance.StartLevel(currentLevel);
     }
 
@@ -81,10 +78,9 @@ public class UIHome : Hapiga.UI.BaseUI
         Hide();
     }
 
-    private void UpdateCurrentLevelText()
+    private void UpdateCurrentLevelText(int level)
     {
-        int currentLevel = SaveManager.LoadLevel();
         if (txtCurrentLevel != null)
-            txtCurrentLevel.text = $"Level {currentLevel}";
+            txtCurrentLevel.text = $"Level {level}";
     }
 }

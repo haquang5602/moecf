@@ -3,7 +3,6 @@ using Com.Hapiga.CoffeeMoe.Renderers;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using Helper;
 using System.Linq;
-using System.Numerics;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,18 +15,18 @@ public class UIIngame : Hapiga.UI.BaseUI
 
     private void OnEnable()
     {
-        SaveManager.OnLevelChanged += UpdateCurrentLevelText;
+        UserData.OnLevelChanged += UpdateCurrentLevelText;
     }
 
     private void OnDisable()
     {
-        SaveManager.OnLevelChanged -= UpdateCurrentLevelText;
+        UserData.OnLevelChanged -= UpdateCurrentLevelText;
     }
 
     private void Start()
     {
         btnSetting.onClick.AddListener(OpenUISetting);
-        UpdateCurrentLevelText();
+        UpdateCurrentLevelText(GameManager.Instance.userData.Level);
         boosters[0].onClick.AddListener(HandleBooster1Onclick);
         boosters[1].onClick.AddListener(HandleBooster2Onclick);
         boosters[2].onClick.AddListener(HandleBooster3Onclick);
@@ -38,11 +37,10 @@ public class UIIngame : Hapiga.UI.BaseUI
         UIManager.Instance?.UISetting.OpenUI(OpenSettingPlacement.Ingame);
     }
 
-    private void UpdateCurrentLevelText()
+    private void UpdateCurrentLevelText(int level)
     {
-        int currentLevel = SaveManager.LoadLevel();
         if (txtCurrentLevel != null)
-            txtCurrentLevel.text = $"Level {currentLevel}";
+            txtCurrentLevel.text = $"Level {level}";
     }
 
     private void HandleBooster1Onclick()
@@ -50,11 +48,13 @@ public class UIIngame : Hapiga.UI.BaseUI
         if (AnyAnimationPlaying()) return;
         GameManager.Instance.boosterController.ToggleBooster3();
     }
+
     private void HandleBooster2Onclick()
     {
         if (AnyAnimationPlaying()) return;
         GameManager.Instance.boosterController.ToggleBooster1();
     }
+
     private void HandleBooster3Onclick()
     {
         if (AnyAnimationPlaying()) return;
