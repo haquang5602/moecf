@@ -321,12 +321,23 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
                 else
                 {
                     var lkObj = Instantiate(lkPrefab, spool.transform);
-                    lkObj.transform.localPosition = new Vector3(0, 0.04f, -0.01f);
+
+                    float pz = -0.01f;
+                    if (spool.CanMove) 
+                        pz = -0.03f;
+                    else if (spool.IsDown || spool.IsHidden)
+                        pz = -0.01f;
+
+                    lkObj.transform.localPosition = new Vector3(0f, 0.05f, pz);
+
                     lkObj.name = $"Key_{pairId}_{spool.Row}_{spool.Col}";
                     lkObj.tag = "Key";
+
                     var km = lkObj.AddComponent<KeyMover>();
                     km.PairId = pairId;
+                    km.Init(spool);
                 }
+
             }
             return 2;
         }
@@ -338,7 +349,8 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             if (icePrefab != null)
             {
                 var ice = Instantiate(icePrefab, obj.transform);
-                ice.transform.localPosition = Vector3.zero;
+                ice.transform.localPosition = new Vector3(0f, 0.1f, 0f);
+
                 if (obj.TryGetComponent<Spool>(out var spool))
                     spool.SetIceState(true);
             }

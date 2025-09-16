@@ -2,6 +2,7 @@
 using DG.Tweening;
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 namespace Com.Hapiga.CoffeeMoe.Element
 {
@@ -18,7 +19,9 @@ namespace Com.Hapiga.CoffeeMoe.Element
         private int totalQueueCount;
         private int spawnedCount;
 
-        [SerializeField] private Transform pipeVisual;
+        private Transform pipeVisual;
+
+        [SerializeField] private TextMeshProUGUI queueText;
 
         public event System.Action OnPipeQueueComplete;
         public event System.Action OnLastSpoolPlaced;
@@ -33,6 +36,8 @@ namespace Com.Hapiga.CoffeeMoe.Element
             isSpoolOnBase = false;
             if (pipeVisual == null && transform.childCount > 0)
                 pipeVisual = transform.GetChild(0);
+
+            UpdateQueueText();
         }
 
         public void SetGridPosition(int r, int c)
@@ -77,6 +82,8 @@ namespace Com.Hapiga.CoffeeMoe.Element
                 gridRenderer.MarkBaseReserved(br, bc);
                 gridRenderer.occupancyManager.SetOccupied(br, bc, true);
             }
+
+            UpdateQueueText();
         }
 
         public void TrySpawnNext()
@@ -95,6 +102,8 @@ namespace Com.Hapiga.CoffeeMoe.Element
                 gridRenderer.SpawnSpoolAt(br, bc, id, transform.localPosition);
                 spawnedCount++;
                 isSpoolOnBase = false;
+
+                UpdateQueueText();
 
                 if (wasLastQueued)
                 {
@@ -125,6 +134,15 @@ namespace Com.Hapiga.CoffeeMoe.Element
                 PipeDirection.Right => (row, col + 1),
                 _ => (row, col)
             };
+        }
+
+        private void UpdateQueueText()
+        {
+            if (queueText != null)
+            {
+                int remaining = spawnQueue.Count;
+                queueText.text = remaining > 0 ? remaining.ToString() : "";
+            }
         }
     }
 }
