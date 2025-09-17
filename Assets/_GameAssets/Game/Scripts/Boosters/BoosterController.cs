@@ -2,6 +2,7 @@
 using Com.Hapiga.CoffeeMoe.Renderers;
 using Com.Hapiga.CoffeeMoe.SpoolSlot;
 using DG.Tweening;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +12,10 @@ namespace Com.Hapiga.CoffeeMoe.Manager
 {
     public class BoosterController : MonoBehaviour
     {
+
+        [SerializeField] private GameObject flyEffectPrefab;
+        [SerializeField] private float flyDuration = 0.5f;
+
         private bool booster1Active = false;
         private bool booster3Active = false;
 
@@ -189,7 +194,10 @@ namespace Com.Hapiga.CoffeeMoe.Manager
                 spool.AddFabricUnits(transferAmount);
 
                 if (roll.IsEmpty)
-                    flowManager.RemoveRollAndShift(roll);
+                {
+                    StartCoroutine(PlayFlyEffectAndRemoveRoll(spool.transform.position, roll, flowManager));
+                }
+
 
             }
 
@@ -206,6 +214,31 @@ namespace Com.Hapiga.CoffeeMoe.Manager
             }
 
         }
+        private IEnumerator PlayFlyEffectAndRemoveRoll(Vector3 startPos, FabricRoll roll, FabricFlowManager flowManager)
+        {
+            if (flyEffectPrefab == null || roll == null) yield break;
+
+            // Spawn prefab
+            GameObject effect = Instantiate(flyEffectPrefab, startPos, Quaternion.identity);
+
+            Vector3 targetPos = roll.transform.position;
+
+            GameManager.Instance.gridFabricRenderer.SetSidePrefabsActive(false);
+            float elapsed = 0f;
+            while (elapsed < flyDuration && effect != null && roll != null)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / flyDuration);
+                effect.transform.position = Vector3.Lerp(startPos, targetPos, t);
+                yield return null;
+            }
+
+            if (effect != null) Destroy(effect);
+
+            if (roll != null)
+                flowManager.RemoveRollAndShift(roll);
+        }
+
         #endregion
     }
 }

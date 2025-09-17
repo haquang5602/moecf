@@ -1,5 +1,6 @@
 ﻿using Com.Hapiga.CoffeeMoe.Common;
 using Com.Hapiga.CoffeeMoe.Fabric;
+using DG.Tweening;
 using UnityEngine;
 
 namespace Com.Hapiga.CoffeeMoe.Renderers
@@ -118,5 +119,34 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
             if (rightSideInstance != null)
                 Destroy(rightSideInstance);
         }
+        public void SetSidePrefabsActive(bool active)
+        {
+            float offset = 5f;
+            float duration = 0.3f;
+
+            if (leftSideInstance != null)
+            {
+                leftSideInstance.transform.DOKill();
+                if (active)
+                    leftSideInstance.transform.DOLocalMoveY(leftSideInstance.transform.localPosition.y - offset, duration)
+                        .SetEase(Ease.OutQuad);
+                else
+                    leftSideInstance.transform.DOLocalMoveY(leftSideInstance.transform.localPosition.y + offset, duration)
+                        .SetEase(Ease.InQuad);
+            }
+
+            if (rightSideInstance != null)
+            {
+                rightSideInstance.transform.DOKill();
+                if (active)
+                    rightSideInstance.transform.DOLocalMoveY(rightSideInstance.transform.localPosition.y - offset, duration)
+                        .SetEase(Ease.OutQuad);
+                else
+                    rightSideInstance.transform.DOLocalMoveY(rightSideInstance.transform.localPosition.y + offset, duration)
+                        .SetEase(Ease.InQuad);
+            }
+        }
+
+
     }
 }

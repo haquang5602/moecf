@@ -164,6 +164,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                 int direction = flow.flowId < mid ? -1 : 1;
                 float offset = cellSpacing * 6f;
                 Vector3 targetPos = roll.transform.position + Vector3.right * direction * offset;
+                //GameManager.Instance.gridFabricRenderer.SetSidePrefabsActive(false);
 
                 StartCoroutine(RemoveWithSideMove(roll, targetPos));
 
@@ -172,7 +173,7 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                     if (flow.rolls[i] != null)
                         StartCoroutine(MoveDown(flow.rolls[i].transform));
                 }
-
+                
                 if (flow.rolls.Count == 0)
                     flows.Remove(flow);
 
@@ -195,6 +196,8 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
 
             if (roll != null)
                 PoolManager.Instance.Return(roll.gameObject);
+
+            GameManager.Instance.gridFabricRenderer.SetSidePrefabsActive(true);
         }
 
         public FabricRoll GetFirstRoll(int flowId)
