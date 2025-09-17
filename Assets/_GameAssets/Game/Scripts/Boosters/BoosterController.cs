@@ -189,6 +189,7 @@ namespace Com.Hapiga.CoffeeMoe.Manager
                 if (spool.RemainingFabric <= 0) break;
 
                 int transferAmount = Mathf.Min(roll.UnitAmount, spool.RemainingFabric);
+                Debug.LogWarning(transferAmount);
 
                 roll.RemoveUnits(transferAmount);
                 spool.AddFabricUnits(transferAmount);

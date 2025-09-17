@@ -427,7 +427,7 @@ Camera:
   m_HDR: 1
   m_AllowMSAA: 1
   m_AllowDynamicResolution: 0
-  m_ForceIntoRT: 0
+  m_ForceIntoRT: 1
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
@@ -865,7 +865,7 @@ Transform:
   m_GameObject: {fileID: 1389396978}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 3}
+  m_LocalPosition: {x: 0, y: 0, z: 5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1246,6 +1246,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 115e31b89621d184a99b14ec18ac98ef, type: 3}
+    - target: {fileID: 8139292738827981332, guid: c1ac1dd0ae5bb7445bcc691a233744e2, type: 3}
+      propertyPath: m_Name
+      value: UILifeMax
+      objectReference: {fileID: 0}
     - target: {fileID: 8399787948186550410, guid: c1ac1dd0ae5bb7445bcc691a233744e2, type: 3}
       propertyPath: txtCurrentLevel
       value: 

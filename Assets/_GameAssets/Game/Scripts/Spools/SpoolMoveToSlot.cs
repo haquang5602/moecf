@@ -11,7 +11,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
     {
         [SerializeField] private float flyHeight = 2f;
         [SerializeField] private float moveDuration = 0.6f;
-        [SerializeField] private float landDuration = 0.2f;
+        [SerializeField] private float moveDelay = 0.3f;
 
         private Spool spool;
         private GridObjectRenderer grid;
@@ -106,14 +106,14 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
 
                     RaiseIndividualMoved(spool);
 
-                    spool.PlayBounceAnimation(AnimateToSlot);
+                    spool.PlayBounceAnimation();
+                    AnimateToSlot();
                 }
             }
         }
 
         private void AnimateToSlot()
         {
-            // Thực hiện animation di chuyển spool lên cao, bay, và hạ xuống slot
             if (targetSlot == null) return;
             initialRotation = transform.rotation;
 
@@ -123,9 +123,8 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             Vector3[] path = new Vector3[] { startPos, controlPos, endPos };
 
             Sequence seq = DOTween.Sequence();
+            seq.AppendInterval(moveDelay); 
             seq.Append(transform.DOPath(path, moveDuration, PathType.CatmullRom).SetEase(Ease.InOutSine));
-            seq.Append(transform.DORotateQuaternion(initialRotation, landDuration).SetEase(Ease.OutQuad));
-            seq.Join(transform.DOMove(endPos, landDuration).SetEase(Ease.OutQuad));
 
             seq.OnComplete(() =>
             {
@@ -137,6 +136,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
                 GameManager.Instance?.spoolSlots.AssignSlot(targetSlot, this);
             });
         }
+
 
         public void MoveToSlot(Transform slot)
         {

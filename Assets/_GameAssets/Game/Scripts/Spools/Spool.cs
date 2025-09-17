@@ -22,7 +22,7 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
         [SerializeField] private GameObject tickObject;
         [SerializeField] private GameObject cutObject;
 
-        private readonly List<GameObject> spawnedCups = new List<GameObject>();
+        [SerializeField] private SpoolUp spoolUp;
 
         public event System.Action<bool> OnCanMoveChanged;
 
@@ -175,16 +175,13 @@ namespace Com.Hapiga.CoffeeMoe.SpoolSlot
             OnFabricChanged?.Invoke(CurrentFabric, MaxFabric);
         }
 
-        public void PlayBounceAnimation(System.Action onComplete = null)
+        public void PlayBounceAnimation()
         {
-            // Chơi animation bounce cho spool
-            Vector3 original = transform.localScale;
-            Sequence seq = DOTween.Sequence();
-            seq.Append(transform.DOScale(original * 0.7f, 0.05f).SetEase(Ease.OutQuad));
-            seq.Append(transform.DOScale(original * 1.2f, 0.05f).SetEase(Ease.InOutQuad));
-            seq.Append(transform.DOScale(original, 0.05f).SetEase(Ease.OutQuad));
-            seq.OnComplete(() => onComplete?.Invoke());
+            if (spoolUp != null)
+                spoolUp.PlaySpoolUp();
+
         }
+
     }
 
     public interface ISpool

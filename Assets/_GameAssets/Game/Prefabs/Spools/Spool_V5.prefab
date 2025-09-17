@@ -56,6 +56,7 @@ MonoBehaviour:
   hiddenObject: {fileID: 9150725755913166846}
   tickObject: {fileID: 3909592820531134467}
   cutObject: {fileID: 2697091690909332518}
+  spoolUp: {fileID: 1182127662940748758}
   fabricStorage:
     maxFabric: 3
 --- !u!114 &-6727083534528053913
@@ -72,7 +73,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   flyHeight: 2
   moveDuration: 0.3
-  landDuration: 0.1
+  moveDelay: 0.267
 --- !u!1001 &379721097512830201
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -137,6 +138,14 @@ PrefabInstance:
       propertyPath: m_Materials.Array.data[0]
       value: 
       objectReference: {fileID: 2100000, guid: 988ddd57d932e9a45b34e6a74965c951, type: 2}
+    - target: {fileID: -2926042124719393534, guid: 24562b30870575d438772b62e5b8f840, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: -2173624259496294300, guid: 24562b30870575d438772b62e5b8f840, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: 988ddd57d932e9a45b34e6a74965c951, type: 2}
     - target: {fileID: 919132149155446097, guid: 24562b30870575d438772b62e5b8f840, type: 3}
       propertyPath: m_Name
       value: Binh_nuoc
@@ -152,6 +161,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 24562b30870575d438772b62e5b8f840, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1143611114369812959}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 24562b30870575d438772b62e5b8f840, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6842009934981882128}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 24562b30870575d438772b62e5b8f840, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1182127662940748758}
   m_SourcePrefab: {fileID: 100100000, guid: 24562b30870575d438772b62e5b8f840, type: 3}
 --- !u!4 &202577522502935314 stripped
 Transform:
@@ -186,6 +201,39 @@ CapsuleCollider:
   m_Height: 0.02947578
   m_Direction: 1
   m_Center: {x: 0.002677626, y: 0.014737896, z: 0}
+--- !u!95 &6842009934981882128
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685782455125572008}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: e2edd0d18b116894dad9b53ffbf321cb, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1182127662940748758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685782455125572008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee49b5847ae4a4647976b21891f7d5a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &1150186931666084703
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -38,6 +38,11 @@ MonoBehaviour:
     - AdjustSdk.Scripts
     - Assembly-CSharp
     - Assembly-CSharp-firstpass
+    - EPO
+    - EPODemo
+    - EPOHDRP
+    - EPOURP
+    - EPOUtilities
     - Google.Play.Common
     - Google.Play.Core
     - Google.Play.Review

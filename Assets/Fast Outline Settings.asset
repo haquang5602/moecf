@@ -267,7 +267,7 @@ MonoBehaviour:
   material: {fileID: 0}
   materialInstanced: {fileID: 0}
   isActive: 1
-  RenderingLayer: 1
+  RenderingLayer: 4294967295
   layerMask:
     serializedVersion: 2
     m_Bits: 2097152
