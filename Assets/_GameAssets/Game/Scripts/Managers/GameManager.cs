@@ -27,8 +27,8 @@ namespace Com.Hapiga.CoffeeMoe.Manager
         private void LoadData()
         {
             userData = UserData.LoadData();
-            UserData.OnLevelChanged += level => Debug.Log("Level changed: " + level);
-            UserData.OnCoinChanged += coin => Debug.Log("Coin changed: " + coin);
+            //UserData.OnLevelChanged += level => Debug.Log("Level changed: " + level);
+            //UserData.OnCoinChanged += coin => Debug.Log("Coin changed: " + coin);
         }
 
         private void SaveData()

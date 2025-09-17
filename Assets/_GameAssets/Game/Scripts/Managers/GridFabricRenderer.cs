@@ -13,7 +13,7 @@ namespace Com.Hapiga.CoffeeMoe.Renderers
         private GameObject leftSideInstance;
         private GameObject rightSideInstance;
         private const float sideOffset = 1f;
-        private const float sidePrefabPY = 2.5f;
+        private const float sidePrefabPY = 4.4f;
 
         public void RenderFabric(GridConfig config)
         {

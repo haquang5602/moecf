@@ -158,7 +158,14 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                 if (index < 0) continue;
 
                 flow.rolls.RemoveAt(index);
-                PoolManager.Instance.Return(roll.gameObject);
+
+                int totalFlows = flows.Count;
+                int mid = totalFlows / 2;
+                int direction = flow.flowId < mid ? -1 : 1;
+                float offset = cellSpacing * 6f;
+                Vector3 targetPos = roll.transform.position + Vector3.right * direction * offset;
+
+                StartCoroutine(RemoveWithSideMove(roll, targetPos));
 
                 for (int i = index; i < flow.rolls.Count; i++)
                 {
@@ -166,9 +173,28 @@ namespace Com.Hapiga.CoffeeMoe.Fabric
                         StartCoroutine(MoveDown(flow.rolls[i].transform));
                 }
 
-                if (flow.rolls.Count == 0) flows.Remove(flow);
+                if (flow.rolls.Count == 0)
+                    flows.Remove(flow);
+
                 break;
             }
+        }
+
+        private IEnumerator RemoveWithSideMove(FabricRoll roll, Vector3 targetPos)
+        {
+            if (roll == null) yield break;
+
+            roll.IsRemoving = true;
+
+            float distance = Vector3.Distance(roll.transform.position, targetPos);
+            float duration = distance / firstRollMoveSpeed;
+
+            yield return roll.transform.DOMove(targetPos, duration)
+                .SetEase(Ease.OutQuad)
+                .WaitForCompletion();
+
+            if (roll != null)
+                PoolManager.Instance.Return(roll.gameObject);
         }
 
         public FabricRoll GetFirstRoll(int flowId)

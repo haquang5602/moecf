@@ -70,7 +70,7 @@ public class UIHome : Hapiga.UI.BaseUI
         UIManager.Instance.UIIngame.Show();
 
         int currentLevel = GameManager.Instance.userData.Level;
-        LevelStateManager.Instance.StartLevel(9999);
+        LevelStateManager.Instance.StartLevel(currentLevel);
     }
 
     private void CloseUI()
